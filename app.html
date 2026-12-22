@@ -2,22 +2,19 @@
 <html lang="kn">
 <head>
   <meta charset="UTF-8">
-  <title>GPT Teachers App - ಕಾರವಾರ</title>
+  <title>ಶಿಕ್ಷಕರ ಶೈಕ್ಷಣಿಕ ಸಂಪನ್ಮೂಲಗಳು, ಕಾರವಾರ (ಉತ್ತರ ಕನ್ನಡ)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#020617">
   <link rel="icon" type="image/png" href="resource/logo.png">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
     :root {
       --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --accent: #f59e0b;
+      --accent: #fbbf24;
       --bg: #f1f5f9;
       --card-bg: #ffffff;
       --text-main: #0f172a;
-      --text-muted: #64748b;
-      --nav-bg: #ffffff;
     }
 
     * {
@@ -31,48 +28,169 @@
       padding: 0;
       background-color: var(--bg);
       color: var(--text-main);
-      padding-bottom: 85px; /* ಬಾಟಮ್ ಮೆನುಗೆ ಜಾಗ */
+      padding-bottom: 85px;
+      overflow-x: hidden;
     }
 
-    /* 🌟 ಅಲ್ಟ್ರಾ ಮಾಡರ್ನ್ ಆ್ಯಪ್ ಹೆಡರ್ (DIKSHA ಶೈಲಿ) */
+    /* ✨ 3 ಸೆಕೆಂಡ್‌ಗಳ ಅದ್ಭುತ Splash Screen ಅನಿಮೇಷನ್ */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 70%, #000000 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #splash-screen.hide {
+      opacity: 0;
+      transform: scale(1.08);
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .splash-ring {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 4px solid transparent;
+      border-top-color: #00f2fe;
+      border-right-color: #fbbf24;
+      border-bottom-color: #ff007f;
+      animation: spinRing 1.4s linear infinite;
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.35);
+    }
+
+    .splash-logo {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #fbbf24;
+      box-shadow: 0 0 30px rgba(251, 191, 36, 0.5);
+      animation: popZoom 1s ease-out forwards;
+    }
+
+    .splash-title {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.4;
+      background: linear-gradient(90deg, #ffe57f, #fbbf24, #00f2fe, #ff007f, #ffe57f);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shineText 2.5s linear infinite, fadeUp 0.9s ease-out;
+      margin: 0 0 8px 0;
+    }
+
+    .splash-sub {
+      font-size: 13px;
+      color: #94a3b8;
+      font-weight: 600;
+      animation: fadeUp 1.2s ease-out;
+      margin: 0 0 24px 0;
+    }
+
+    .splash-loader {
+      width: 180px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .splash-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00f2fe, #fbbf24, #ff007f);
+      border-radius: 10px;
+      animation: loadProgress 2.8s ease-in-out forwards;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes popZoom {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shineText {
+      to { background-position: 200% center; }
+    }
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      50% { width: 65%; }
+      100% { width: 100%; }
+    }
+
+    /* 🌟 ಅಲ್ಟ್ರಾ ಮಾಡರ್ನ್ ಆ್ಯಪ್ ಹೆಡರ್ */
     .app-header {
       position: sticky;
       top: 0;
       z-index: 1000;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      background: linear-gradient(135deg, #020617 0%, #0f172a 60%, #1e293b 100%);
       color: white;
-      padding: 12px 16px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      gap: 10px;
+      border-bottom: 2px solid rgba(0, 242, 254, 0.4);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
     }
 
     .brand-row {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex: 1;
+      min-width: 0;
     }
 
     .app-logo {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       border: 2px solid #fbbf24;
       object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+    }
+
+    .brand-text {
+      min-width: 0;
     }
 
     .brand-title {
-      font-size: 16px;
+      font-size: 13.5px;
       font-weight: 800;
-      line-height: 1.2;
+      line-height: 1.25;
       color: #ffffff;
     }
 
     .brand-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #38bdf8;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .ai-mic-btn {
@@ -85,12 +203,13 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(0, 242, 254, 0.5);
     }
 
     .ai-mic-btn img {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       object-fit: cover;
     }
@@ -98,25 +217,27 @@
     /* 🔍 ಸರ್ಚ್ ಬಾರ್ */
     .search-container {
       background: #1e293b;
-      padding: 0 16px 14px 16px;
+      padding: 10px 14px 14px 14px;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.15);
     }
 
     .search-box {
       width: 100%;
       background: #ffffff;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 10px 14px;
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
 
     .search-box input {
       border: none;
       outline: none;
       width: 100%;
-      font-size: 14px;
+      font-size: 13.5px;
       font-family: inherit;
       color: var(--text-main);
     }
@@ -125,7 +246,7 @@
     .tab-page {
       display: none;
       padding: 14px;
-      animation: fadeIn 0.25s ease;
+      animation: fadeIn 0.3s ease;
     }
 
     .tab-page.active {
@@ -133,146 +254,150 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 🎬 ಹೀರೋ ಬ್ಯಾನರ್ / ವಿಡಿಯೋ ಪ್ರಿವ್ಯೂ */
+    /* 🎬 ಹೀರೋ ಬ್ಯಾನರ್ */
     .hero-card {
       position: relative;
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
-      height: 170px;
+      height: 175px;
       background: #000;
-      margin-bottom: 16px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
     }
 
     .hero-card video {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.7;
+      opacity: 0.72;
     }
 
     .hero-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(transparent 30%, rgba(15, 23, 42, 0.9));
+      background: linear-gradient(transparent 20%, rgba(2, 6, 23, 0.92));
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 14px;
+      padding: 15px;
       color: white;
     }
 
     .hero-badge {
-      background: #fbbf24;
-      color: #0f172a;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      color: #020617;
       font-size: 10px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 3px 10px;
       border-radius: 20px;
       width: fit-content;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .hero-overlay h2 {
       margin: 0;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
     }
 
-    /* 📢 ಸ್ಕ್ರೋಲಿಂಗ್ ಅಪ್‌ಡೇಟ್ ಬಾರ್ */
+    /* 📢 ಸ್ಕ್ರೋಲಿಂಗ್ ಅಪ್‌ಡೇಟ್ */
     .ticker-bar {
-      background: #fef3c7;
-      border-left: 4px solid #f59e0b;
+      background: linear-gradient(90deg, #fef3c7, #fde68a);
+      border-left: 4px solid #d97706;
       padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      color: #92400e;
-      font-weight: 600;
-      margin-bottom: 18px;
-      overflow: hidden;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #78350f;
+      font-weight: 700;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.12);
     }
 
     /* 🏷️ ಸೆಕ್ಷನ್ ಟೈಟಲ್ */
     .section-title {
       font-size: 15px;
       font-weight: 800;
-      color: var(--text-main);
+      color: #0f172a;
       margin: 18px 0 10px 0;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 6px;
     }
 
-    /* 🗂️ ಗ್ರಿಡ್ ಕಾರ್ಡ್‌ಗಳು (DIKSHA ಶೈಲಿ) */
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #0284c7, #38bdf8);
+    }
+
+    /* 🗂️ ಅಟ್ರಾಕ್ಟಿವ್ ಗ್ರಿಡ್ ಕಾರ್ಡ್‌ಗಳು */
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 11px;
     }
 
     .app-card {
       background: var(--card-bg);
-      border-radius: 14px;
-      padding: 14px 10px;
+      border-radius: 16px;
+      padding: 15px 10px;
       text-decoration: none;
       color: var(--text-main);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
       border: 1px solid #e2e8f0;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .app-card:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
 
     .card-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
-      margin-bottom: 8px;
+      font-size: 24px;
+      margin-bottom: 9px;
       color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
     }
 
     .card-title {
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.3;
     }
 
-    /* 🎨 ಐಕಾನ್ ಬಣ್ಣಗಳು */
-    .bg-red { background: linear-gradient(135deg, #ef4444, #dc2626); }
-    .bg-blue { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
-    .bg-purple { background: linear-gradient(135deg, #a855f7, #7e22ce); }
+    .bg-red { background: linear-gradient(135deg, #f43f5e, #be123c); }
+    .bg-blue { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+    .bg-purple { background: linear-gradient(135deg, #a855f7, #6b21a8); }
     .bg-teal { background: linear-gradient(135deg, #14b8a6, #0f766e); }
-    .bg-orange { background: linear-gradient(135deg, #f97316, #ea580c); }
-    .bg-pink { background: linear-gradient(135deg, #ec4899, #db2777); }
-    .bg-green { background: linear-gradient(135deg, #22c55e, #16a34a); }
-    .bg-indigo { background: linear-gradient(135deg, #6366f1, #4338ca); }
+    .bg-orange { background: linear-gradient(135deg, #f97316, #c2410c); }
+    .bg-pink { background: linear-gradient(135deg, #ec4899, #be185d); }
+    .bg-green { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .bg-indigo { background: linear-gradient(135deg, #6366f1, #3730a3); }
 
-    /* 📋 ಲಿಸ್ಟ್ ಐಟಮ್ ಕಾರ್ಡ್‌ಗಳು */
+    /* 📋 ಲಿಸ್ಟ್ ಐಟಮ್ */
     .list-item {
       background: white;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -281,7 +406,7 @@
       font-weight: 700;
       font-size: 13.5px;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
 
     .list-item span.left {
@@ -291,27 +416,30 @@
     }
 
     .list-item span.arrow {
-      color: #94a3b8;
-      font-size: 16px;
+      color: #0284c7;
+      font-size: 18px;
+      font-weight: 900;
     }
 
-    /* 👥 ವಿಸಿಟರ್ ಕೌಂಟರ್ ಕಾರ್ಡ್ */
+    /* 👥 ವಿಸಿಟರ್ ಕೌಂಟರ್ */
     .stats-card {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
+      background: linear-gradient(135deg, #020617, #0f172a);
       color: white;
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 16px;
       text-align: center;
-      margin-top: 16px;
-      border: 1px solid #38bdf8;
+      margin-top: 18px;
+      border: 1.5px solid #00f2fe;
+      box-shadow: 0 0 18px rgba(0, 242, 254, 0.2);
     }
 
     .stats-num {
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 900;
       color: #fbbf24;
       letter-spacing: 2px;
       margin-top: 4px;
+      text-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
     }
 
     /* 📱 ಬಾಟಮ್ ನ್ಯಾವಿಗೇಷನ್ ಬಾರ್ */
@@ -320,12 +448,13 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--nav-bg);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
       display: flex;
       justify-content: space-around;
       padding: 8px 0 10px 0;
       border-top: 1px solid #e2e8f0;
-      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
       z-index: 1000;
     }
 
@@ -338,24 +467,24 @@
       gap: 3px;
       color: #64748b;
       font-family: inherit;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      padding: 2px 10px;
+      padding: 2px 12px;
     }
 
     .nav-btn .ico {
-      font-size: 20px;
+      font-size: 21px;
     }
 
     .nav-btn.active {
       color: var(--primary);
     }
 
-    /* AI ಡೈಲಾಗ್ ಬಾಕ್ಸ್ */
+    /* AI ಡೈಲಾಗ್ */
     .ai-dialog-box {
       position: fixed;
-      top: 75px;
+      top: 80px;
       left: 50%;
       transform: translateX(-50%);
       width: 90%;
@@ -372,12 +501,25 @@
 </head>
 <body>
 
+  <!-- ✨ 3 ಸೆಕೆಂಡ್‌ಗಳ Splash Screen ಅನಿಮೇಷನ್ -->
+  <div id="splash-screen">
+    <div class="splash-logo-wrap">
+      <div class="splash-ring"></div>
+      <img src="resource/logo.jpeg" class="splash-logo" alt="Logo">
+    </div>
+    <h1 class="splash-title">ಶಿಕ್ಷಕರ ಶೈಕ್ಷಣಿಕ ಸಂಪನ್ಮೂಲಗಳು<br>ಕಾರವಾರ (ಉತ್ತರ ಕನ್ನಡ)</h1>
+    <p class="splash-sub">ಉಚಿತ ಡಿಜಿಟಲ್ ಕಲಿಕಾ ವೇದಿಕೆ</p>
+    <div class="splash-loader">
+      <div class="splash-bar"></div>
+    </div>
+  </div>
+
   <!-- 🌟 ಆ್ಯಪ್ ಹೆಡರ್ -->
   <header class="app-header">
     <div class="brand-row">
       <img src="resource/logo.jpeg" class="app-logo" alt="Logo">
-      <div>
-        <div class="brand-title">GPT Teachers</div>
+      <div class="brand-text">
+        <div class="brand-title">ಶಿಕ್ಷಕರ ಶೈಕ್ಷಣಿಕ ಸಂಪನ್ಮೂಲಗಳು</div>
         <div class="brand-sub">ಕಾರವಾರ (ಉತ್ತರ ಕನ್ನಡ)</div>
       </div>
     </div>
@@ -411,8 +553,8 @@
       </video>
       <div class="hero-overlay">
         <div class="hero-badge">GHPS Chendia No. 1</div>
-        <h2>ಡಿಜಿಟಲ್ ಕಲಿಕೆಗೆ ಸುಸ್ವಾಗತ</h2>
-        <p style="margin: 2px 0 0 0; font-size: 11.5px; color: #cbd5e1;">6-8ನೇ ತರಗತಿಯ ವಿಡಿಯೋ, PDF, PPT & ಕ್ವಿಜ್‌ಗಳು</p>
+        <h2>ಶಿಕ್ಷಕರ ಶೈಕ್ಷಣಿಕ ಸಂಪನ್ಮೂಲಗಳು, ಕಾರವಾರ</h2>
+        <p style="margin: 2px 0 0 0; font-size: 11px; color: #cbd5e1;">6-8ನೇ ತರಗತಿಯ ವಿಡಿಯೋ, PDF, PPT & ಕ್ವಿಜ್‌ಗಳು</p>
       </div>
     </div>
 
@@ -468,7 +610,7 @@
     </div>
   </div>
 
-  <!-- 📚 ಟ್ಯಾಬ್ 2: ಚಿತ್ರಕಥೆ & ಇನ್ಫೋಗ್ರಾಫಿಕ್ಸ್ -->
+  <!-- 📚 ಟ್ಯಾಬ್ 2: ಪಾಠಗಳು -->
   <div id="tab-lessons" class="tab-page">
     <div class="section-title">📖 ಕನ್ನಡ ಸಂಪನ್ಮೂಲಗಳು</div>
     <a href="kannadavyakarana.html" class="list-item searchable"><span class="left">📖 ಕನ್ನಡ ವ್ಯಾಕರಣ ಸಂಪನ್ಮೂಲಗಳು</span><span class="arrow">›</span></a>
@@ -490,7 +632,7 @@
     <a href="hindi-infographics.html" class="list-item searchable"><span class="left">🇮🇳 Hindi Lesson Infographics</span><span class="arrow">›</span></a>
   </div>
 
-  <!-- 📝 ಟ್ಯಾಬ್ 3: ಪರೀಕ್ಷೆ & LBA -->
+  <!-- 📝 ಟ್ಯಾಬ್ 3: ಪರೀಕ್ಷೆ -->
   <div id="tab-exams" class="tab-page">
     <div class="section-title">📝 SA 1 & QP Maker</div>
     <a href="sa1-pdf.html" class="list-item searchable"><span class="left">📄 SA 1 ಪಿಡಿಎಫ್ ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು</span><span class="arrow">›</span></a>
@@ -509,7 +651,7 @@
     <a href="7thbridgecourse.html" class="list-item searchable"><span class="left">📝 7th Pre & Post Test</span><span class="arrow">›</span></a>
   </div>
 
-  <!-- 📂 ಟ್ಯಾಬ್ 4: ಶಾಲಾ ದಾಖಲೆಗಳು & ಇನ್ನಷ್ಟು -->
+  <!-- 📂 ಟ್ಯಾಬ್ 4: ಇನ್ನಷ್ಟು -->
   <div id="tab-more" class="tab-page">
     <div class="section-title">🏫 ಶಾಲಾ ಆಡಳಿತ & ದಾಖಲೆಗಳು</div>
     <a href="election.html" class="list-item searchable"><span class="left">🗳️ ಶಾಲಾ ಸಂಸತ್ತು ರಚನೆ App</span><span class="arrow">›</span></a>
@@ -553,6 +695,17 @@
   </nav>
 
   <script>
+    // ✨ 3 ಸೆಕೆಂಡ್‌ಗಳ ನಂತರ Splash Screen ಸ್ಮೂತ್ ಆಗಿ ಮರೆಯಾಗುತ್ತದೆ
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.classList.add('hide');
+          setTimeout(() => splash.style.display = 'none', 650);
+        }
+      }, 3000);
+    });
+
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -561,7 +714,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ಲೈವ್ ಸರ್ಚ್ ಫಿಲ್ಟರ್
     function filterCards() {
       const q = document.getElementById('appSearch').value.toLowerCase();
       document.querySelectorAll('.searchable').forEach(el => {
