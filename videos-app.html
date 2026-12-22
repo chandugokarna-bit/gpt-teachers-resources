@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <title>AI ವಿಡಿಯೋ ಪಾಠಗಳು - GPT Teachers App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f0f0f">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #18181b;
+      --card: #212124;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #00f2fe;
+      --gold: #fbbf24;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Kannada', 'Segoe UI', sans-serif;
+      padding-bottom: 24px;
+    }
+
+    /* 🎬 ಮೇಲ್ಭಾಗದಲ್ಲಿ ಫಿಕ್ಸ್ ಆಗಿರುವ YouTube ಶೈಲಿಯ ವಿಡಿಯೋ ಪ್ಲೇಯರ್ */
+    .sticky-player-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #000000;
+      border-bottom: 1px solid #27272a;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #09090b;
+    }
+
+    .back-btn {
+      background: #27272a;
+      color: #fff;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .player-title-bar {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 72%;
+    }
+
+    .video-box {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 ಯೂಟ್ಯೂಬ್ ರೇಷಿಯೋ */
+      background: #000;
+    }
+
+    .video-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .player-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #1e1b4b, #000);
+      text-align: center;
+      padding: 15px;
+    }
+
+    .now-playing-info {
+      padding: 10px 14px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .now-playing-info h2 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #fff;
+    }
+
+    .fs-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* 🔍 ಸರ್ಚ್ & ಫಿಲ್ಟರ್ ಚಿಪ್ಸ್ */
+    .controls-wrap {
+      padding: 10px 12px 6px 12px;
+      background: var(--bg);
+    }
+
+    .search-input {
+      width: 100%;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: #27272a;
+      color: #e4e4e7;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: #f1f5f9;
+      color: #0f0f0f;
+    }
+
+    .count-bar {
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 2px 14px 6px 14px;
+    }
+
+    /* 📋 ಕೆಳಗಿನ YouTube ಶೈಲಿಯ ಸ್ಕ್ರೋಲಿಂಗ್ ಪ್ಲೇಲಿಸ್ಟ್ */
+    .playlist {
+      padding: 4px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .video-row {
+      display: flex;
+      gap: 10px;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .video-row.playing {
+      background: #1e293b;
+      border-color: var(--accent);
+    }
+
+    .thumb-wrap {
+      position: relative;
+      width: 140px;
+      min-width: 140px;
+      height: 80px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .play-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(0,0,0,0.85);
+      color: #fff;
+      font-size: 9.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .row-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #f8fafc;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .row-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🎬 ಅರ್ಧ ಸ್ಕ್ರೀನ್ ಫಿಕ್ಸ್ಡ್ YouTube ಪ್ಲೇಯರ್ -->
+  <div class="sticky-player-wrap">
+    <div class="top-bar">
+      <a href="app.html" class="back-btn">← ಹೋಮ್</a>
+      <div class="player-title-bar">AI ವಿಡಿಯೋ ಪಾಠಗಳು</div>
+    </div>
+    <div class="video-box" id="playerContainer">
+      <div class="player-placeholder" id="placeholder">
+        <div style="font-size: 40px; margin-bottom: 6px;">🎬</div>
+        <div style="font-size: 13px; color: #38bdf8; font-weight: 700;">ಕೆಳಗಿನ ಪ್ಲೇಲಿಸ್ಟ್‌ನಿಂದ ವಿಡಿಯೋ ಆಯ್ಕೆ ಮಾಡಿ</div>
+      </div>
+      <iframe id="ytFrame" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="now-playing-info">
+      <h2 id="currentTitle">ವಿಡಿಯೋ ಪಾಠವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ</h2>
+      <button class="fs-btn" onclick="goFullscreen()">⛶ ಫುಲ್ ಸ್ಕ್ರೀನ್</button>
+    </div>
+  </div>
+
+  <!-- 🔍 ಸರ್ಚ್ ಮತ್ತು ಫಿಲ್ಟರ್ ಚಿಪ್ಸ್ -->
+  <div class="controls-wrap">
+    <input type="text" id="vidSearch" class="search-input" placeholder="🔍 ಪಾಠದ ಹೆಸರು ಹುಡುಕಿ..." oninput="renderList()">
+    <div class="chips-row">
+      <button class="chip active" onclick="setFilter('all', this)">ಎಲ್ಲವೂ</button>
+      <button class="chip" onclick="setFilter('6th', this)">6ನೇ ತರಗತಿ</button>
+      <button class="chip" onclick="setFilter('7th', this)">7ನೇ ತರಗತಿ</button>
+      <button class="chip" onclick="setFilter('Social', this)">ಸಮಾಜ ವಿಜ್ಞಾನ</button>
+      <button class="chip" onclick="setFilter('Science', this)">ವಿಜ್ಞಾನ</button>
+      <button class="chip" onclick="setFilter('Kannada', this)">ಕನ್ನಡ</button>
+      <button class="chip" onclick="setFilter('English', this)">English</button>
+      <button class="chip" onclick="setFilter('Hindi', this)">हिन्दी</button>
+    </div>
+  </div>
+
+  <div class="count-bar" id="vidCount"></div>
+
+  <!-- 📋 ಕೆಳಗೆ ಸ್ಕ್ರೋಲ್ ಆಗುವ YouTube ಪ್ಲೇಲಿಸ್ಟ್ -->
+  <div class="playlist" id="playlistContainer"></div>
+
+  <script>
+    const videos = [
+      // 🔥 ಇತ್ತೀಚಿನ ವಿಡಿಯೋಗಳು
+      { id: "AhppCaypLlA", title: "ಪ್ರಜಾಪ್ರಭುತ್ವ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "xfUhTJ7_0tM", title: "ಮಾನವ ಹಕ್ಕು, ಮೂಲಭೂತ ಹಕ್ಕು ಮತ್ತು ಕರ್ತವ್ಯಗಳು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "_CmVrynIcSs", title: "ಆಫ್ರಿಕಾ ಖಂಡ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "DhuHLhrrPT0", title: "ಯುರೋಪ್ ಖಂಡ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "jP1_ZlHrIJI", title: "ದೆಹಲಿ ಸುಲ್ತಾನರು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "kjiU2uJYprI", title: "ರಾಷ್ಟ್ರೀಯ ಭಾವೈಕ್ಯತೆ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "Z_zqyjbc5_M", title: "ಏಷ್ಯಾ ಖಂಡ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "FLE_6WANlMQ", title: "ಮಾನವನ ಜೀವ ವಿಕಾಸದ ಹಂತಗಳು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "e2Dn6p-CtVc", title: "ಗಂಗವ್ವ ತಾಯಿ", cls: "6th", sub: "Kannada", tag: "6ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "qUxky2n7VpY", title: "ಯಾಣ ಕುರಿತೊಂದು ಪತ್ರ", cls: "6th", sub: "Kannada", tag: "6ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "oV2HCSCCIEI", title: "The Way to Succeed", cls: "6th", sub: "English", tag: "6th • English" },
+      { id: "dpss_UijVOA", title: "ಬಿಡುಗಡೆ ಹಾಡು ಪದ್ಯ", cls: "7th", sub: "Kannada", tag: "7ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "pMzPj1c-qNs", title: "Life processes in animals", cls: "7th", sub: "Science", tag: "7th • Science" },
+      { id: "ASdGxlvQAEA", title: "ಆಸ್ಟ್ರೇಲಿಯಾ ಖಂಡ (new)", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "M4MVBzL_rgI", title: "ನ್ಯಾಯಾಂಗ", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "Ib8jzhYznD4", title: "ರಕ್ಷಣಾ ಪಡೆಗಳು", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "4n90Kv0d9Rc", title: "ಭಾರತದ ಪ್ರಥಮ ಸ್ವಾತಂತ್ರ್ಯ ಸಂಗ್ರಾಮ", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "PYgmpsWFRKc", title: "Journey to the top", cls: "7th", sub: "English", tag: "7th • English" },
+
+      // 6ನೇ ತರಗತಿ - ಕನ್ನಡ
+      { id: "Fmk420fXzCs", title: "ಧನ್ಯವಾದ ಹೇಳಿದ ಕೊಕ್ಕರೆ", cls: "6th", sub: "Kannada", tag: "6ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "RdIovu5dVeU", title: "ನೀ ನನಗಿದ್ದರೆ ಪದ್ಯ", cls: "6th", sub: "Kannada", tag: "6ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "2FQDG8Lu9-w", title: "ಸಿದ್ಧಾರೂಢರ ಜಾತ್ರೆ", cls: "6th", sub: "Kannada", tag: "6ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "xRiP2XLG7zc", title: "ದೊಡ್ಡವರ ದಾರಿ", cls: "6th", sub: "Kannada", tag: "6ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "MLQju8ga4ZM", title: "ಡಾ. ರಾಜಕುಮಾರ್", cls: "6th", sub: "Kannada", tag: "6ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "Y6mTpGLWivw", title: "ಮಂಗಳ ಗ್ರಹದಲ್ಲಿ ಪುಟ್ಟಿ", cls: "6th", sub: "Kannada", tag: "6ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+
+      // 6ನೇ ತರಗತಿ - English
+      { id: "MI9bzcYil7I", title: "The Fly poem", cls: "6th", sub: "English", tag: "6th • English" },
+      { id: "i2FPzc0AOg4", title: "A Chat with a Grasshopper", cls: "6th", sub: "English", tag: "6th • English" },
+      { id: "7zdoTgzyx7g", title: "The Rainbow poem", cls: "6th", sub: "English", tag: "6th • English" },
+      { id: "jIz985TMHSc", title: "The Scholar's Mother Tongue", cls: "6th", sub: "English", tag: "6th • English" },
+      { id: "Ejk-FjIB_Ac", title: "The King's Ministers", cls: "6th", sub: "English", tag: "6th • English" },
+      { id: "k92r0pG192M", title: "The Light House", cls: "6th", sub: "English", tag: "6th • English" },
+      { id: "NF-vbUl9H_A", title: "How do Bees Make Honey", cls: "6th", sub: "English", tag: "6th • English" },
+      { id: "MRk9kY9vIis", title: "Where there is a will there is a way", cls: "6th", sub: "English", tag: "6th • English" },
+
+      // 6ನೇ ತರಗತಿ - ವಿಜ್ಞಾನ
+      { id: "FsSdlz7s1UI", title: "ಜಲಚಕ್ರ", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "CkZxLNQX9HE", title: "ವಿಜ್ಞಾನ ಅದ್ಭುತ ಪ್ರಪಂಚ (Short)", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "mHwQAfrvgyU", title: "ಕಪ್ಪೆಯ ಜೀವನ ಚಕ್ರ", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "ovOJ2cs1iWQ", title: "ಅಳತೆ ಮತ್ತು ಚಲನೆ", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "preGRDzLp2Q", title: "ಜೀವ ವೈವಿಧ್ಯತೆಯ ಅರಿವು", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "9PMRH6lmf5Q", title: "ಆಹಾರದ ಪಯಣ", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "Agyp8Tx8q6s", title: "ವಿಜ್ಞಾನ ಅದ್ಭುತ ಪ್ರಪಂಚ", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "4uKD2JfTkyA", title: "Natures Treasures EM", cls: "6th", sub: "Science", tag: "6th • Science EM" },
+      { id: "yOpvpmfm-w8", title: "ನಿಸರ್ಗದ ಸಂಪತ್ತು", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "LqTqss_gdUg", title: "Diversity in the living world Part 1", cls: "6th", sub: "Science", tag: "6th • Science EM" },
+      { id: "yDmfptAK7Ws", title: "Diversity in the living world Part 2", cls: "6th", sub: "Science", tag: "6th • Science EM" },
+      { id: "LUilIUEDPHI", title: "ನಮ್ಮ ಸುತ್ತಲಿನ ಸಾಮಾಗ್ರಿಗಳು", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "BSd7_yIIYLI", title: "Materials around us", cls: "6th", sub: "Science", tag: "6th • Science EM" },
+      { id: "RlpLAzQd5Lg", title: "ಕಾಂತಗಳ ಅನ್ವೇಷಣೆ", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "ycxqpBQs3cA", title: "Exploring Magnets", cls: "6th", sub: "Science", tag: "6th • Science EM" },
+      { id: "6PzReJsN8ZA", title: "ಬೇರ್ಪಡಿಸುವಿಕೆಯ ವಿಧಾನಗಳು", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "WK_dIeAEyfw", title: "Methods of separation", cls: "6th", sub: "Science", tag: "6th • Science EM" },
+      { id: "93zCY2dGPc8", title: "ತಾಪ ಮತ್ತು ಅದರ ಮಾಪನ", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "l8fvtA-Bk8k", title: "Temperature and its measurement", cls: "6th", sub: "Science", tag: "6th • Science EM" },
+      { id: "JSoEJBuETTc", title: "ಭೂಮಿಯಿಂದ ಆಚೆಗೆ", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "aLR3o7IYXNM", title: "Beyond the earth", cls: "6th", sub: "Science", tag: "6th • Science EM" },
+      { id: "bzYCcdmbYug", title: "ನೀರಿನ ಸ್ಥಿತಿಗಳ ಮೂಲಕ ಒಂದು ಪಯಣ", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "WUaLjgvLgj4", title: "A journey through states of water", cls: "6th", sub: "Science", tag: "6th • Science EM" },
+      { id: "jGiVJlRz9ro", title: "ಜೀವಿಗಳು ಅವುಗಳ ಗುಣಗಳ ಅನ್ವೇಷಣೆ", cls: "6th", sub: "Science", tag: "6ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "WIx_1Iicx1o", title: "Living creature exploring characteristics", cls: "6th", sub: "Science", tag: "6th • Science EM" },
+
+      // 6ನೇ ತರಗತಿ - ಸಮಾಜ ವಿಜ್ಞಾನ
+      { id: "Bo7rECC-T_0", title: "ಕಾರ್ಕೋಟ ಮತ್ತು ಅಹೋಮ್ ಸಾಮ್ರಾಜ್ಯ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "hq90I7kqEhs", title: "GUPTAS AND VARDHANAS", cls: "6th", sub: "Social", tag: "6th • Social Sci EM" },
+      { id: "u71HQeOyHlg", title: "ರಜಪೂತರು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "mMGkpBsM0Co", title: "ಮೌರ್ಯರು ಮತ್ತು ಕುಶಾಣರು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "LR4R7SiFC04", title: "ಪ್ರಮುಖ ಜಲಪಾತಗಳು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "Up6x_qh7LF8", title: "ದಕ್ಷಿಣ ಭಾರತದ ಪ್ರಾಚೀನ ರಾಜವಂಶಗಳು ಭಾಗ-1", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "10F2K199xas", title: "ದಕ್ಷಿಣ ಭಾರತದ ಪ್ರಾಚೀನ ರಾಜವಂಶಗಳು ಭಾಗ-2", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "uFknZ0x11qU", title: "ದಕ್ಷಿಣ ಭಾರತದ ಪ್ರಾಚೀನ ರಾಜವಂಶಗಳು ಭಾಗ-3", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "NA9m_dFqByU", title: "ದಕ್ಷಿಣ ಭಾರತದ ಪ್ರಾಚೀನ ರಾಜವಂಶಗಳು ಭಾಗ-4", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "8tsYa4EvnYE", title: "ಹೊಸ ಧರ್ಮಗಳ ಉದಯ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "SvNHCB6GmPA", title: "ವೇದಕಾಲದ ಸಂಸ್ಕೃತಿ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "TGEriVNUoBs", title: "ಭೂಮಿಯ ಸ್ವರೂಪಗಳು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "VCrND45g0kU", title: "ಇತಿಹಾಸದ ಪರಿಚಯ ಹಾಗೂ ಮಾನವನ ಆರಂಭಿಕ ಸಮಾಜ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "p9cWjCgEDLY", title: "ಭಾರತ ನಮ್ಮ ಹೆಮ್ಮೆ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "N6KfYEtDmGk", title: "ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯ - ವಾಸ್ತುಶಿಲ್ಪ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "6Er_RVwSldw", title: "ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯ ಸ್ಥಾಪನೆ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "sv83fywDM4c", title: "ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯ - ಕೃಷ್ಣದೇವರಾಯ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "kU1Y6Pt1MKg", title: "ರಕ್ಕಸತಂಗಡಿ ಕದನ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "url_dz7F4sw", title: "ಪೌರ ಮತ್ತು ಪೌರತ್ವ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "Z8ZFt6EpRds", title: "ಪ್ರಭುತ್ವದ ಪ್ರಕಾರಗಳು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "G-mOhz12tgA", title: "ದೆಹಲಿಯ ಸುಲ್ತಾನರು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "Fqk7MthGo-w", title: "ಇತಿಹಾಸದ ಆರಂಭಕಾಲ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "0nKIzQHr3cA", title: "ಇತಿಹಾಸದ ಪರಿಚಯ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "yIU0urh0r5M", title: "ನಮ್ಮ ಸಂವಿಧಾನ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "dftpoUMn90Q", title: "ಬೆಂಗಳೂರು ವಿಭಾಗ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "vIjK3DoisKU", title: "ಮೈಸೂರು ವಿಭಾಗ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "CXuk0Wpn3ns", title: "ಕಲಬುರಗಿ ವಿಭಾಗ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "5zN9-AAhppI", title: "ಬೆಳಗಾವಿ ವಿಭಾಗ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "-kLWLk5kjZA", title: "ವೇದಗಳ ಕಾಲ 1", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "GapxfsCA7Fs", title: "ವೇದಗಳ ಕಾಲ 2", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "iKsl3vRnNlo", title: "ಭಕ್ತಿ ಪಂಥ ಹಾಗೂ ಸೂಫಿ ಪರಂಪರೆ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "F6SQqlPpbto", title: "ಗ್ಲೋಬ್‌ ಮತ್ತು ನಕಾಶೆಗಳು part 1", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "E1-vwuAbXLw", title: "ಪ್ರಜಾಪ್ರಭುತ್ವ (ಹಳೆಯದು)", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "eZJ8SSHN94g", title: "ದಕ್ಷಿಣ ಭಾರತದ ರಾಜಮನೆತನಗಳು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "0ciTw4fPCOg", title: "ರಾಜ್ಯನಿರ್ದೇಶಕ ತತ್ವಗಳು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "eFmz1kCjPDQ", title: "ರಾಷ್ಟ್ರೀಯ ಚಿಹ್ನೆಗಳು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "H3jdsE6ezMA", title: "ರಾಷ್ಟ್ರೀಯ ಭಾವೈಕ್ಯತೆ (ಹಳೆಯದು)", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "F9cn2joDFMU", title: "ಮಾನವ ಹಕ್ಕುಗಳು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "CW4ajW8rWUA", title: "ಹಸಿರು ಧರ್ಮಗಳ ಉದಯ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "PxdO8eDMBzc", title: "ಭಾರತದ ಪ್ರಾಕೃತಿಕ ವಿಭಾಗಗಳು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "fs4qT9S8CN0", title: "ಬಹುಮನಿ ಸಾಮ್ರಾಜ್ಯ", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "DqTPMYEc8lI", title: "ಮೊಘಲರು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "lgoRdsy86bo", title: "ವಿಜಯಪುರದ ಆದಿಲ್ ಶಾಹಿಗಳು", cls: "6th", sub: "Social", tag: "6ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+
+      // 7ನೇ ತರಗತಿ - ಕನ್ನಡ
+      { id: "ZpLRnRuINg8", title: "ಹಚ್ಚೇವು ಕನ್ನಡದ ದೀಪ ಪದ್ಯ", cls: "7th", sub: "Kannada", tag: "7ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "WyShZ89O5pI", title: "ಪರಿಸರ ಸಮತೋಲನ", cls: "7th", sub: "Kannada", tag: "7ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "pYeHKRk7n9I", title: "ಪುಟ್ಟಜ್ಜಿ ಪುಟ್ಟಜ್ಜಿ ಕಥೆ ಹೇಳು", cls: "7th", sub: "Kannada", tag: "7ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "aT_GeIBL-uA", title: "ಸಂಕ್ರಾಂತಿಯ ಸುಖ ದು:ಖ", cls: "7th", sub: "Kannada", tag: "7ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+      { id: "rfgPMVl_BZc", title: "ತಿರುಕನ ಕನಸು", cls: "7th", sub: "Kannada", tag: "7ನೇ ತರಗತಿ • ಕನ್ನಡ" },
+
+      // 7ನೇ ತರಗತಿ - English
+      { id: "ige-rTkvk7w", title: "EKALAVYA LESSON", cls: "7th", sub: "English", tag: "7th • English" },
+      { id: "AGpskQ2Z4Xg", title: "Avoid Plastic", cls: "7th", sub: "English", tag: "7th • English" },
+      { id: "p7X5oBy7ohs", title: "Healthy Life", cls: "7th", sub: "English", tag: "7th • English" },
+      { id: "vpC5UlImqUw", title: "Why God Made Teachers", cls: "7th", sub: "English", tag: "7th • English" },
+      { id: "f6mk0MRc5pY", title: "Awareness Poem", cls: "7th", sub: "English", tag: "7th • English" },
+      { id: "pbujf3zd6k4", title: "Gymnastic clock Poem", cls: "7th", sub: "English", tag: "7th • English" },
+      { id: "xbxmz_2Ei5E", title: "Leg Trap Prose", cls: "7th", sub: "English", tag: "7th • English" },
+      { id: "IKjN7Ynv-sg", title: "Wonder Bowl Prose", cls: "7th", sub: "English", tag: "7th • English" },
+      { id: "iLkg-Otl-bw", title: "ABOU BEN ADHEM poem", cls: "7th", sub: "English", tag: "7th • English" },
+      { id: "MtUpd2Jj6tM", title: "Mountain climbing poem", cls: "7th", sub: "English", tag: "7th • English" },
+
+      // 7ನೇ ತರಗತಿ - ಹಿಂದಿ
+      { id: "zv8AaiJ4clA", title: "पडना है जी पडना है", cls: "7th", sub: "Hindi", tag: "7ನೇ ತರಗತಿ • ಹಿಂದಿ" },
+      { id: "PmxpSh6n5pk", title: "अद्यापक ओर विद्यार्थि", cls: "7th", sub: "Hindi", tag: "7ನೇ ತರಗತಿ • ಹಿಂದಿ" },
+
+      // 7ನೇ ತರಗತಿ - ವಿಜ್ಞಾನ
+      { id: "gsunS1SAAUY", title: "Ever evolving world EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "w2wz7O_Ahjg", title: "ನಿರಂತರವಾಗಿ ಬದಲಾಗುತ್ತಿರುವ ವಿಜ್ಞಾನ ಜಗತ್ತು", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "9Tx27uvMpxI", title: "Exploring substances: acid basic EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "uwVU7DItR9o", title: "Change around us EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "b3EuJaKAIFs", title: "ದೈನಂದಿನ ಬದಲಾವಣೆಗಳ ವಿಜ್ಞಾನ", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "cGXSU_iyzz0", title: "ಹದಿಹರೆಯ: ಬೆಳವಣಿಗೆ ಮತ್ತು ಬದಲಾವಣೆ", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "fpbUDknDBXQ", title: "Journey of adolescence EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "2fCCopswNd8", title: "ಲೋಹಗಳು ಮತ್ತು ಅಲೋಹಗಳ ಪ್ರಪಂಚ", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "QU3IvXLgJzA", title: "Metals and nonmetals EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "Smi_fEH0n7I", title: "Measurement of time EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "5UX5BGpD3wk", title: "ಸಮಯ ಮತ್ತು ಚಲನೆಯ ಮಾಪನ", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "_ZaRzxLFsY0", title: "Life process in plants EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "mUQ1SFRoUZE", title: "Life process in animals EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "ggqmVTsRUgs", title: "ಸಸ್ಯಗಳಲ್ಲಿನ ಜೀವನ ಪ್ರಕ್ರಿಯೆಗಳು", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "SiERUyOtv7w", title: "ಪ್ರಾಣಿಗಳಲ್ಲಿನ ಜೀವನ ಪ್ರಕ್ರಿಯೆಗಳು", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "nE76spFuQto", title: "ವಿದ್ಯುತ್ ಸರ್ಕ್ಯೂಟ್ ಗಳು", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "-qDPDyR7WG4", title: "Electricity: circuits EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "c43SPvOttnU", title: "Light shadows and reflection EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "lWYwJSf5Xos", title: "Heat transfer in nature EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "a_-EqbvUOf4", title: "ಬೆಳಕು, ನೆರಳುಗಳು ಮತ್ತು ಪ್ರತಿಬಿಂಬ", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "RQg5UTo0g30", title: "ಪ್ರಕೃತಿಯಲ್ಲಿ ಶಾಖ ವರ್ಗಾವಣೆ", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "aPqBuY4EdTY", title: "ಆಮ್ಲೀಯ ಮೂಲ ಮತ್ತು ತಟಸ್ಥ ಪದಾರ್ಥಗಳು", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "aLJMPl4YHwg", title: "Exploring substances acid basic EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+      { id: "jij5SEk-RZs", title: "ಭೂಮಿ ಚಂದ್ರ ಮತ್ತು ಸೂರ್ಯ", cls: "7th", sub: "Science", tag: "7ನೇ ತರಗತಿ • ವಿಜ್ಞಾನ" },
+      { id: "6kVJ_gHqV6Y", title: "Earth moon and the sun EM", cls: "7th", sub: "Science", tag: "7th • Science EM" },
+
+      // 7ನೇ ತರಗತಿ - ಸಮಾಜ ವಿಜ್ಞಾನ
+      { id: "IQkOUN6_wUk", title: "ಸಾಮಾಜಿಕ ಧಾರ್ಮಿಕ ಸುಧಾರಣಾ ಚಳುವಳಿಗಳು", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "D2EcfEEEs0k", title: "ಆಸ್ಟ್ರೇಲಿಯಾ ಖಂಡ", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "KHLvmGKwvAI", title: "ಮೈಸೂರು ಮತ್ತು ಇತರ ಸಂಸ್ಥಾನಗಳು", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "Fxg9ASvtLWY", title: "ಮಧ್ಯಯುಗದ ಯುರೋಪ್ ಭಾಗ 2", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "ekvOo8nx0vs", title: "ಮಧ್ಯಯುಗದ ಯುರೋಪ್", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "eoTkLeLWHJ0", title: "ಧರ್ಮಸ್ಥಾಪಕರು ಮತ್ತು ಅವರ ಬೋಧನೆಗಳು", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "9QgansDrTiE", title: "ಲೋಕಸಭೆ ಸದಸ್ಯರ ಅರ್ಹತೆಗಳು", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "kvWg9iBh3lU", title: "ಭಕ್ತಿಪಂಥ 1", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "_H7zvVM5QxY", title: "ಕಳಿಂಗ ಯುದ್ಧ (Short)", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "JIAiQR0bUcA", title: "ಸ್ವತಂತ್ರ್ಯ ಚಳುವಳಿ - ಅಸಹಕಾರ ಚಳವಳಿ", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "681cNfg7qjc", title: "ಅಂಟಾರ್ಟಿಕಾ ಖಂಡ", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "vVhI1TZFUGk", title: "ದಕ್ಷಿಣ ಅಮೆರಿಕ ಖಂಡ", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "w3e8uMsDZWE", title: "ಉತ್ತರ ಅಮೆರಿಕ ಖಂಡ", cls: "7th", sub: "Social", tag: "7ನೇ ತರಗತಿ • ಸಮಾಜ ವಿಜ್ಞಾನ" },
+      { id: "ESDmdITSpq4", title: "Social and religious reformers in India", cls: "7th", sub: "Social", tag: "7th • Social Sci EM" },
+      { id: "OX1dsK7JFRE", title: "First War of Indian Independence (1857)", cls: "7th", sub: "Social", tag: "7th • Social Sci EM" },
+      { id: "9i7GucRwRuY", title: "Unification of Karnataka", cls: "7th", sub: "Social", tag: "7th • Social Sci EM" },
+      { id: "Pezp3hFLeHU", title: "Freedom Movement", cls: "7th", sub: "Social", tag: "7th • Social Sci EM" },
+      { id: "BcoOGGpxb9A", title: "Karnataka - Economic Transformation", cls: "7th", sub: "Social", tag: "7th • Social Sci EM" },
+      { id: "G3wkXVdt1A4", title: "Pro-Social Movements of Karnataka", cls: "7th", sub: "Social", tag: "7th • Social Sci EM" },
+      { id: "g1VTvC-5wig", title: "Pro-Social Movements of Karnataka 2", cls: "7th", sub: "Social", tag: "7th • Social Sci EM" },
+      { id: "T5uBwT7jrvQ", title: "Progress in Different Fields", cls: "7th", sub: "Social", tag: "7th • Social Sci EM" }
+    ];
+
+    let activeFilter = 'all';
+    let playingId = videos[0].id;
+
+    function setFilter(val, btn) {
+      activeFilter = val;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderList();
+    }
+
+    function playVideo(id, title) {
+      playingId = id;
+      document.getElementById('placeholder').style.display = 'none';
+      document.getElementById('ytFrame').src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+      document.getElementById('currentTitle').innerText = title;
+      renderList();
+    }
+
+    function goFullscreen() {
+      const el = document.getElementById('playerContainer');
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    }
+
+    function renderList() {
+      const q = document.getElementById('vidSearch').value.toLowerCase();
+      const wrap = document.getElementById('playlistContainer');
+      const countEl = document.getElementById('vidCount');
+      wrap.innerHTML = '';
+
+      let shown = 0;
+      videos.forEach(v => {
+        const matchFilter = activeFilter === 'all' || v.cls === activeFilter || v.sub === activeFilter;
+        const matchSearch = v.title.toLowerCase().includes(q) || v.tag.toLowerCase().includes(q);
+        if (!matchFilter || !matchSearch) return;
+        shown++;
+
+        const row = document.createElement('div');
+        row.className = 'video-row' + (v.id === playingId ? ' playing' : '');
+        row.onclick = () => playVideo(v.id, v.title);
+        row.innerHTML = `
+          <div class="thumb-wrap">
+            <img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="${v.title}" loading="lazy">
+            <div class="play-badge">${v.id === playingId ? 'Playing' : '▶'}</div>
+          </div>
+          <div class="row-info">
+            <div class="row-title">${v.title}</div>
+            <div class="row-meta">${v.tag}</div>
+          </div>
+        `;
+        wrap.appendChild(row);
+      });
+      countEl.innerText = `ಒಟ್ಟು ವಿಡಿಯೋಗಳು: ${shown}`;
+    }
+
+    renderList();
+    playVideo(videos[0].id, videos[0].title);
+  </script>
+</body>
+</html>
