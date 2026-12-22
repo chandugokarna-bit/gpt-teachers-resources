@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <title>GPT Teachers App - ಕಾರವಾರ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/png" href="resource/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --nav-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans Kannada', 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-main);
+      padding-bottom: 85px; /* ಬಾಟಮ್ ಮೆನುಗೆ ಜಾಗ */
+    }
+
+    /* 🌟 ಅಲ್ಟ್ರಾ ಮಾಡರ್ನ್ ಆ್ಯಪ್ ಹೆಡರ್ (DIKSHA ಶೈಲಿ) */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #fbbf24;
+      object-fit: cover;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .ai-mic-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(0, 242, 254, 0.15);
+      border: 2px solid #00f2fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+    }
+
+    .ai-mic-btn img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* 🔍 ಸರ್ಚ್ ಬಾರ್ */
+    .search-container {
+      background: #1e293b;
+      padding: 0 16px 14px 16px;
+    }
+
+    .search-box {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-main);
+    }
+
+    /* 📦 ಟ್ಯಾಬ್ ಪ್ಯಾನೆಲ್‌ಗಳು */
+    .tab-page {
+      display: none;
+      padding: 14px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 🎬 ಹೀರೋ ಬ್ಯಾನರ್ / ವಿಡಿಯೋ ಪ್ರಿವ್ಯೂ */
+    .hero-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      height: 170px;
+      background: #000;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    }
+
+    .hero-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.7;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent 30%, rgba(15, 23, 42, 0.9));
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+      color: white;
+    }
+
+    .hero-badge {
+      background: #fbbf24;
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 20px;
+      width: fit-content;
+      margin-bottom: 4px;
+    }
+
+    .hero-overlay h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    /* 📢 ಸ್ಕ್ರೋಲಿಂಗ್ ಅಪ್‌ಡೇಟ್ ಬಾರ್ */
+    .ticker-bar {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #92400e;
+      font-weight: 600;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    /* 🏷️ ಸೆಕ್ಷನ್ ಟೈಟಲ್ */
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 18px 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 🗂️ ಗ್ರಿಡ್ ಕಾರ್ಡ್‌ಗಳು (DIKSHA ಶೈಲಿ) */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .app-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-decoration: none;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+      transition: transform 0.15s ease;
+    }
+
+    .app-card:active {
+      transform: scale(0.96);
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 8px;
+      color: white;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    /* 🎨 ಐಕಾನ್ ಬಣ್ಣಗಳು */
+    .bg-red { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .bg-blue { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+    .bg-purple { background: linear-gradient(135deg, #a855f7, #7e22ce); }
+    .bg-teal { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+    .bg-orange { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .bg-pink { background: linear-gradient(135deg, #ec4899, #db2777); }
+    .bg-green { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .bg-indigo { background: linear-gradient(135deg, #6366f1, #4338ca); }
+
+    /* 📋 ಲಿಸ್ಟ್ ಐಟಮ್ ಕಾರ್ಡ್‌ಗಳು */
+    .list-item {
+      background: white;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 13.5px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .list-item span.left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .list-item span.arrow {
+      color: #94a3b8;
+      font-size: 16px;
+    }
+
+    /* 👥 ವಿಸಿಟರ್ ಕೌಂಟರ್ ಕಾರ್ಡ್ */
+    .stats-card {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 16px;
+      border: 1px solid #38bdf8;
+    }
+
+    .stats-num {
+      font-size: 26px;
+      font-weight: 900;
+      color: #fbbf24;
+      letter-spacing: 2px;
+      margin-top: 4px;
+    }
+
+    /* 📱 ಬಾಟಮ್ ನ್ಯಾವಿಗೇಷನ್ ಬಾರ್ */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 10px 0;
+      border-top: 1px solid #e2e8f0;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+      z-index: 1000;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #64748b;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 10px;
+    }
+
+    .nav-btn .ico {
+      font-size: 20px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    /* AI ಡೈಲಾಗ್ ಬಾಕ್ಸ್ */
+    .ai-dialog-box {
+      position: fixed;
+      top: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 340px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 2px solid #00f2fe;
+      border-radius: 16px;
+      padding: 14px 18px;
+      color: white;
+      z-index: 9999;
+      box-shadow: 0 10px 25px rgba(0, 242, 254, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🌟 ಆ್ಯಪ್ ಹೆಡರ್ -->
+  <header class="app-header">
+    <div class="brand-row">
+      <img src="resource/logo.jpeg" class="app-logo" alt="Logo">
+      <div>
+        <div class="brand-title">GPT Teachers</div>
+        <div class="brand-sub">ಕಾರವಾರ (ಉತ್ತರ ಕನ್ನಡ)</div>
+      </div>
+    </div>
+    <div class="ai-mic-btn" onclick="triggerVoiceAI()" title="AI ಸಹಾಯಕ">
+      <img src="resource/bot-avatar.png" alt="AI">
+    </div>
+  </header>
+
+  <!-- 🔍 ಸರ್ಚ್ ಬಾರ್ -->
+  <div class="search-container">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="appSearch" placeholder="ವಿಡಿಯೋ, ನೋಟ್ಸ್, LBA, ಪ್ರಶ್ನೆಪತ್ರಿಕೆ ಹುಡುಕಿ..." onkeyup="filterCards()">
+    </div>
+  </div>
+
+  <!-- AI ಡೈಲಾಗ್ -->
+  <div id="aiDialog" class="ai-dialog-box" style="display: none;">
+    <div id="aiStatus" style="color: #00f2fe; font-weight: 700; font-size: 13px;">✨ AI ಸಹಾಯಕ ಸಿದ್ಧವಾಗಿದೆ...</div>
+    <div id="aiTranscript" style="font-size: 12.5px; margin-top: 4px; color: #e2e8f0;">ಮಾತನಾಡಿ...</div>
+    <div style="text-align: right; margin-top: 6px;">
+      <button onclick="document.getElementById('aiDialog').style.display='none'" style="background: #334155; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px;">ಮುಚ್ಚಿ</button>
+    </div>
+  </div>
+
+  <!-- 🏠 ಟ್ಯಾಬ್ 1: ಹೋಮ್ ಪೇಜ್ -->
+  <div id="tab-home" class="tab-page active">
+    <div class="hero-card">
+      <video playsinline autoplay muted loop>
+        <source src="resource/Videos/ai.mp4" type="video/mp4">
+      </video>
+      <div class="hero-overlay">
+        <div class="hero-badge">GHPS Chendia No. 1</div>
+        <h2>ಡಿಜಿಟಲ್ ಕಲಿಕೆಗೆ ಸುಸ್ವಾಗತ</h2>
+        <p style="margin: 2px 0 0 0; font-size: 11.5px; color: #cbd5e1;">6-8ನೇ ತರಗತಿಯ ವಿಡಿಯೋ, PDF, PPT & ಕ್ವಿಜ್‌ಗಳು</p>
+      </div>
+    </div>
+
+    <div class="ticker-bar">
+      <marquee scrollamount="4">
+        🔥 800+ ಇಂಟರಾಕ್ಟಿವ್ ಡಿಜಿಟಲ್ ಚಟುವಟಿಕೆಗಳು, 120 AI ವಿಡಿಯೋ ಪಾಠಗಳು, Virtual Tour & 3D Gallery ಲಭ್ಯವಿದೆ!
+      </marquee>
+    </div>
+
+    <div class="section-title">ಪ್ರಮುಖ ವಿಭಾಗಗಳು</div>
+    <div class="grid-2">
+      <a href="videos.html" class="app-card searchable">
+        <div class="card-icon bg-red">🎬</div>
+        <div class="card-title">AI ವಿಡಿಯೋ ಪಾಠಗಳು</div>
+      </a>
+      <a href="digital.html" class="app-card searchable">
+        <div class="card-icon bg-purple">🖥️</div>
+        <div class="card-title">Digital Classroom KM</div>
+      </a>
+      <a href="emdigital.html" class="app-card searchable">
+        <div class="card-icon bg-teal">🌐</div>
+        <div class="card-title">Digital Classroom EM</div>
+      </a>
+      <a href="smartppt.html" class="app-card searchable">
+        <div class="card-icon bg-orange">📊</div>
+        <div class="card-title">SMART PPT STUDIO</div>
+      </a>
+      <a href="virtual-tour.html" class="app-card searchable">
+        <div class="card-icon bg-pink">🗺️</div>
+        <div class="card-title">VIRTUAL TOUR</div>
+      </a>
+      <a href="virtual3Dgallery.html" class="app-card searchable">
+        <div class="card-icon bg-indigo">🖼️</div>
+        <div class="card-title">Virtual 3D Gallery</div>
+      </a>
+    </div>
+
+    <div class="section-title">ಚಟುವಟಿಕೆ & ಕ್ವಿಜ್</div>
+    <div class="grid-2">
+      <a href="lbaquiz.html" class="app-card searchable">
+        <div class="card-icon bg-blue">🎯</div>
+        <div class="card-title">LBA ಇಂಟರಾಕ್ಟಿವ್ ಕ್ವಿಜ್</div>
+      </a>
+      <a href="sambrama.html" class="app-card searchable">
+        <div class="card-icon bg-green">🎉</div>
+        <div class="card-title">ಸಂಭ್ರಮ ಶನಿವಾರ</div>
+      </a>
+    </div>
+
+    <div class="stats-card">
+      <div style="font-size: 12px; color: #38bdf8; font-weight: 700;">👥 ಒಟ್ಟು ವೀಕ್ಷಕರು</div>
+      <div class="stats-num" id="liveVisitorCount">90,551</div>
+    </div>
+  </div>
+
+  <!-- 📚 ಟ್ಯಾಬ್ 2: ಚಿತ್ರಕಥೆ & ಇನ್ಫೋಗ್ರಾಫಿಕ್ಸ್ -->
+  <div id="tab-lessons" class="tab-page">
+    <div class="section-title">📖 ಕನ್ನಡ ಸಂಪನ್ಮೂಲಗಳು</div>
+    <a href="kannadavyakarana.html" class="list-item searchable"><span class="left">📖 ಕನ್ನಡ ವ್ಯಾಕರಣ ಸಂಪನ್ಮೂಲಗಳು</span><span class="arrow">›</span></a>
+    <a href="5thkancomic.html" class="list-item searchable"><span class="left">🎨 5ನೇ ತರಗತಿ ಕನ್ನಡ ಚಿತ್ರಕಥೆ</span><span class="arrow">›</span></a>
+    <a href="6thkancomic.html" class="list-item searchable"><span class="left">🎒 6ನೇ ತರಗತಿ ಕನ್ನಡ ಚಿತ್ರಕಥೆ</span><span class="arrow">›</span></a>
+    <a href="7thkancomic.html" class="list-item searchable"><span class="left">📚 7ನೇ ತರಗತಿ ಕನ್ನಡ ಚಿತ್ರಕಥೆ</span><span class="arrow">›</span></a>
+    <a href="8thkancomic.html" class="list-item searchable"><span class="left">📘 8ನೇ ತರಗತಿ ಕನ್ನಡ ಚಿತ್ರಕಥೆ</span><span class="arrow">›</span></a>
+
+    <div class="section-title">💬 English Resources</div>
+    <a href="spokenenpdf.html" class="list-item searchable"><span class="left">🔤 English Grammar Resources</span><span class="arrow">›</span></a>
+    <a href="6thengcomics.html" class="list-item searchable"><span class="left">🎒 6th English Comics</span><span class="arrow">›</span></a>
+    <a href="7thengcomics.html" class="list-item searchable"><span class="left">📚 7th English Comics</span><span class="arrow">›</span></a>
+    <a href="8thengcomics.html" class="list-item searchable"><span class="left">📘 8th English Comics</span><span class="arrow">›</span></a>
+
+    <div class="section-title">🗺️ Infographics & Charts</div>
+    <a href="6to8thsocialinfokm.html" class="list-item searchable"><span class="left">🗺️ ಸಮಾಜ ವಿಜ್ಞಾನ (KM)</span><span class="arrow">›</span></a>
+    <a href="6to8thsocialinfoem.html" class="list-item searchable"><span class="left">🌐 Social Science (EM)</span><span class="arrow">›</span></a>
+    <a href="science-infographics1.html" class="list-item searchable"><span class="left">🔬 ವಿಜ್ಞಾನ Infographics</span><span class="arrow">›</span></a>
+    <a href="hindi-infographics.html" class="list-item searchable"><span class="left">🇮🇳 Hindi Lesson Infographics</span><span class="arrow">›</span></a>
+  </div>
+
+  <!-- 📝 ಟ್ಯಾಬ್ 3: ಪರೀಕ್ಷೆ & LBA -->
+  <div id="tab-exams" class="tab-page">
+    <div class="section-title">📝 SA 1 & QP Maker</div>
+    <a href="sa1-pdf.html" class="list-item searchable"><span class="left">📄 SA 1 ಪಿಡಿಎಫ್ ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು</span><span class="arrow">›</span></a>
+    <a href="sa1-generator.html" class="list-item searchable"><span class="left">✍️ ಸ್ವಯಂ ರಚನಾ ಸ್ಟುಡಿಯೋ (QP Maker)</span><span class="arrow">›</span></a>
+
+    <div class="section-title">📊 LBA & DSERT</div>
+    <a href="6thlba.html" class="list-item searchable"><span class="left">🎒 6th Standard LBA</span><span class="arrow">›</span></a>
+    <a href="7thlba.html" class="list-item searchable"><span class="left">📚 7th Standard LBA</span><span class="arrow">›</span></a>
+    <a href="8thlba.html" class="list-item searchable"><span class="left">📘 8th Standard LBA</span><span class="arrow">›</span></a>
+    <a href="dsertlbarevised.html" class="list-item searchable"><span class="left">✨ DSERT LBA REVISED</span><span class="arrow">›</span></a>
+    <a href="dsertlba.html" class="list-item searchable"><span class="left">📁 DSERT LBA OLD</span><span class="arrow">›</span></a>
+
+    <div class="section-title">🏁 ಸೇತುಬಂಧ (Bridge Course)</div>
+    <a href="5thbridgecourse.html" class="list-item searchable"><span class="left">📝 5th Pre & Post Test</span><span class="arrow">›</span></a>
+    <a href="6thbridgecourse.html" class="list-item searchable"><span class="left">📊 6th Pre & Post Test</span><span class="arrow">›</span></a>
+    <a href="7thbridgecourse.html" class="list-item searchable"><span class="left">📝 7th Pre & Post Test</span><span class="arrow">›</span></a>
+  </div>
+
+  <!-- 📂 ಟ್ಯಾಬ್ 4: ಶಾಲಾ ದಾಖಲೆಗಳು & ಇನ್ನಷ್ಟು -->
+  <div id="tab-more" class="tab-page">
+    <div class="section-title">🏫 ಶಾಲಾ ಆಡಳಿತ & ದಾಖಲೆಗಳು</div>
+    <a href="election.html" class="list-item searchable"><span class="left">🗳️ ಶಾಲಾ ಸಂಸತ್ತು ರಚನೆ App</span><span class="arrow">›</span></a>
+    <a href="hpc.html" class="list-item searchable"><span class="left">📄 ಸಮಗ್ರ ಪ್ರಗತಿ ಪತ್ರ (HPC)</span><span class="arrow">›</span></a>
+    <a href="usefuldocument.html" class="list-item searchable"><span class="left">📂 ಉಪಯುಕ್ತ ನಮೂನೆಗಳು & CCE</span><span class="arrow">›</span></a>
+    <a href="schooldocuments.html" class="list-item searchable"><span class="left">📋 ಶಾಲಾ ದಾಖಲೆಗಳು</span><span class="arrow">›</span></a>
+    <a href="workdone.html" class="list-item searchable"><span class="left">📅 ವಾರ್ಷಿಕ ಪಾಠ ಯೋಜನೆ</span><span class="arrow">›</span></a>
+    <a href="remedial.html" class="list-item searchable"><span class="left">📝 ಪರಿಹಾರ ಬೋಧನೆ ಕ್ರಿಯಾ ಯೋಜನೆ</span><span class="arrow">›</span></a>
+    <a href="mdm.html" class="list-item searchable"><span class="left">🍲 PM ಪೋಷಣ್</span><span class="arrow">›</span></a>
+    <a href="sdmc.html" class="list-item searchable"><span class="left">🤝 ಎಸ್‌.ಡಿ.ಎಂ.ಸಿ. (SDMC)</span><span class="arrow">›</span></a>
+    <a href="orders.html" class="list-item searchable"><span class="left">🏛️ ಶೈಕ್ಷಣಿಕ ಆದೇಶಗಳು</span><span class="arrow">›</span></a>
+    <a href="FLN.html" class="list-item searchable"><span class="left">🌱 FLN ಸಂಪನ್ಮೂಲಗಳು</span><span class="arrow">›</span></a>
+    <a href="smartpdf.html" class="list-item searchable"><span class="left">📊 SMART PDF STUDIO</span><span class="arrow">›</span></a>
+
+    <div class="section-title">👨‍🏫 ಶಿಕ್ಷಕರ ವಿಭಾಗ</div>
+    <a href="gknotes.html" class="list-item searchable"><span class="left">📄 ಸ್ಪರ್ಧಾತ್ಮಕ ಪರೀಕ್ಷಾ ನೋಟ್ಸ್</span><span class="arrow">›</span></a>
+    <a href="hstrnotifications.html" class="list-item searchable"><span class="left">📢 HSTR & GPSTR</span><span class="arrow">›</span></a>
+    <a href="leave.html" class="list-item searchable"><span class="left">📝 ರಜಾ ಸೌಲಭ್ಯಗಳು</span><span class="arrow">›</span></a>
+    <a href="guest.html" class="list-item searchable"><span class="left">👨‍🏫 ಅತಿಥಿ ಶಿಕ್ಷಕರು</span><span class="arrow">›</span></a>
+    <a href="creators.html" class="list-item searchable"><span class="left">📞 ಸಂಪರ್ಕಿಸಿ</span><span class="arrow">›</span></a>
+  </div>
+
+  <!-- 📱 ಬಾಟಮ್ ನ್ಯಾವಿಗೇಷನ್ ಬಾರ್ -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('tab-home', this)">
+      <span class="ico">🏠</span>
+      <span>ಹೋಮ್</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('tab-lessons', this)">
+      <span class="ico">📚</span>
+      <span>ಪಾಠಗಳು</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('tab-exams', this)">
+      <span class="ico">📝</span>
+      <span>ಪರೀಕ್ಷೆ</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('tab-more', this)">
+      <span class="ico">☰</span>
+      <span>ಇನ್ನಷ್ಟು</span>
+    </button>
+  </nav>
+
+  <script>
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ಲೈವ್ ಸರ್ಚ್ ಫಿಲ್ಟರ್
+    function filterCards() {
+      const q = document.getElementById('appSearch').value.toLowerCase();
+      document.querySelectorAll('.searchable').forEach(el => {
+        el.style.display = el.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    // ಲೈವ್ ವಿಸಿಟರ್ಸ್ ಕೌಂಟರ್ (90,551 ಬೇಸ್)
+    document.addEventListener('DOMContentLoaded', async () => {
+      const BASE_COUNT = 90551;
+      const displayElem = document.getElementById('liveVisitorCount');
+      let localVisits = parseInt(localStorage.getItem('gpt_site_visits') || "0");
+      if (!sessionStorage.getItem('gpt_counted')) {
+        localVisits += 1;
+        localStorage.setItem('gpt_site_visits', localVisits);
+        sessionStorage.setItem('gpt_counted', 'yes');
+      }
+      displayElem.innerText = (BASE_COUNT + localVisits).toLocaleString('en-IN');
+      try {
+        const res = await fetch('https://api.counterapi.dev/v1/gpt-teachers-resources-chandu/pageviews/up');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.count) {
+            displayElem.innerText = (BASE_COUNT + data.count + localVisits).toLocaleString('en-IN');
+          }
+        }
+      } catch (e) {}
+    });
+
+    // AI Voice Assistant
+    function triggerVoiceAI() {
+      const dialog = document.getElementById('aiDialog');
+      const status = document.getElementById('aiStatus');
+      const transcript = document.getElementById('aiTranscript');
+      dialog.style.display = 'block';
+      window.speechSynthesis.cancel();
+      const speakPrompt = new SpeechSynthesisUtterance("ಸ್ನೇಹಿತರೇ, ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?");
+      speakPrompt.lang = 'kn-IN';
+      status.innerHTML = "🔊 AI ಮಾತನಾಡುತ್ತಿದೆ...";
+      window.speechSynthesis.speak(speakPrompt);
+
+      speakPrompt.onend = () => {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          status.innerHTML = "⚠️ Chrome ಬ್ರೌಸರ್ ಬಳಸಿ";
+          return;
+        }
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'kn-IN';
+        recognition.onstart = () => status.innerHTML = "🎙️ ಆಲಿಸುತ್ತಿದೆ...";
+        recognition.onresult = (e) => {
+          const cmd = e.results[0][0].transcript.toLowerCase();
+          transcript.innerText = '"' + cmd + '"';
+          if (cmd.includes("ವಿಡಿಯೋ") || cmd.includes("video")) window.location.href = "videos.html";
+          else if (cmd.includes("ಸಂಸತ್ತು")) window.location.href = "election.html";
+          else if (cmd.includes("ಕ್ವಿಜ್") || cmd.includes("quiz")) window.location.href = "lbaquiz.html";
+          else if (cmd.includes("ಸೇತುಬಂಧ")) window.location.href = "6thbridgecourse.html";
+          else status.innerHTML = "✅ ಹುಡುಕಲು ಸರ್ಚ್ ಬಾರ್ ಬಳಸಿ";
+        };
+        recognition.start();
+      };
+    }
+  </script>
+</body>
+</html>
