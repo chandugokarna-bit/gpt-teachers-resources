@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart PPT Studio - GPT Teachers App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f0f0f">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #18181b;
+      --card: #212124;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #00f2fe;
+      --pink: #ff007f;
+      --gold: #fbbf24;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0 0 24px 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Kannada', 'Segoe UI', sans-serif;
+    }
+
+    /* 🖥️ ಮೇಲ್ಭಾಗದಲ್ಲಿ ಫಿಕ್ಸ್ ಆಗಿರುವ 16:9 PPT ಪ್ಲೇಯರ್ */
+    .sticky-player-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #000;
+      border-bottom: 1px solid #27272a;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #09090b;
+    }
+
+    .back-btn {
+      background: #27272a;
+      color: #fff;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .player-title-bar {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 72%;
+    }
+
+    .ppt-box {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 ರೇಷಿಯೋ */
+      background: #000;
+    }
+
+    .ppt-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    .player-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #1e1b4b 0%, #050814 70%, #000 100%);
+      text-align: center;
+      padding: 15px;
+      z-index: 5;
+    }
+
+    .welcome-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 10px;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.5);
+      background: rgba(0, 242, 254, 0.1);
+    }
+
+    .welcome-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #00f2fe, #fbbf24, #ff007f);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .welcome-hint {
+      font-size: 11px;
+      color: #38bdf8;
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+
+    .now-playing-info {
+      padding: 9px 12px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .now-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      background: #27272a;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .fs-btn {
+      flex: 1.2;
+      background: var(--accent);
+      color: #020617;
+      border: none;
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* 🔍 ಸರ್ಚ್ & ಫಿಲ್ಟರ್ ಚಿಪ್ಸ್ */
+    .controls-wrap {
+      padding: 10px 12px 6px 12px;
+      background: var(--bg);
+    }
+
+    .search-input {
+      width: 100%;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: #27272a;
+      color: #e4e4e7;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: #f1f5f9;
+      color: #0f0f0f;
+    }
+
+    .count-bar {
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 2px 14px 6px 14px;
+    }
+
+    /* 📋 ಸ್ಕ್ರೋಲ್ ಆಗುವ PPT ಪ್ಲೇಲಿಸ್ಟ್ */
+    .playlist {
+      padding: 4px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ppt-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .ppt-row.playing {
+      background: #1e293b;
+      border-color: var(--accent);
+    }
+
+    .ppt-ico {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: linear-gradient(135deg, #0284c7, #0f172a);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+    }
+
+    .ppt-ico.soc {
+      background: linear-gradient(135deg, #e11d48, #1e1b4b);
+      border-color: rgba(255, 0, 127, 0.35);
+    }
+
+    .row-info { min-width: 0; flex: 1; }
+
+    .row-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #f8fafc;
+      margin-bottom: 3px;
+    }
+
+    .row-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🖥️ ಅರ್ಧ ಸ್ಕ್ರೀನ್ ಫಿಕ್ಸ್ಡ್ PPT ಪ್ಲೇಯರ್ -->
+  <div class="sticky-player-wrap">
+    <div class="top-bar">
+      <a href="app.html" class="back-btn">← ಹೋಮ್</a>
+      <div class="player-title-bar">SMART PPT STUDIO</div>
+    </div>
+    <div class="ppt-box" id="playerContainer">
+      <div class="player-placeholder" id="placeholder">
+        <div class="welcome-icon">📊</div>
+        <div class="welcome-title">WELCOME TO SMART PPT STUDIO</div>
+        <div class="welcome-sub">ಶಿಕ್ಷಕರ ಶೈಕ್ಷಣಿಕ ಸಂಪನ್ಮೂಲಗಳು, ಕಾರವಾರ</div>
+        <div class="welcome-hint">▼ ಕೆಳಗಿನ ಪಟ್ಟಿಯಿಂದ ಯಾವುದಾದರೂ ಪಿಪಿಟಿ ಆಯ್ಕೆ ಮಾಡಿ</div>
+      </div>
+      <iframe id="pptFrame" src="" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true" style="display:none;"></iframe>
+    </div>
+    <div class="now-playing-info">
+      <h2 class="now-title" id="currentTitle">ಪಿಪಿಟಿ ಪಾಠವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ</h2>
+      <div class="controls-row">
+        <button class="ctrl-btn" onclick="controlSlide('prev')">⬅️ Prev</button>
+        <button class="ctrl-btn" onclick="controlSlide('next')">Next ➡️</button>
+        <button class="fs-btn" onclick="goFullscreen()">⛶ ಫುಲ್ ಸ್ಕ್ರೀನ್</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔍 ಸರ್ಚ್ ಮತ್ತು ಫಿಲ್ಟರ್ ಚಿಪ್ಸ್ -->
+  <div class="controls-wrap">
+    <input type="text" id="pptSearch" class="search-input" placeholder="🔍 ಪಿಪಿಟಿ ಹೆಸರು ಹುಡುಕಿ..." oninput="renderList()">
+    <div class="chips-row">
+      <button class="chip active" onclick="setFilter('all', this)">ಎಲ್ಲವೂ</button>
+      <button class="chip" onclick="setFilter('6th', this)">6ನೇ ತರಗತಿ</button>
+      <button class="chip" onclick="setFilter('7th', this)">7ನೇ ತರಗತಿ</button>
+      <button class="chip" onclick="setFilter('Science', this)">ವಿಜ್ಞಾನ</button>
+      <button class="chip" onclick="setFilter('Social', this)">ಸಮಾಜ ವಿಜ್ಞಾನ</button>
+    </div>
+  </div>
+
+  <div class="count-bar" id="pptCount">ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div>
+  <div class="playlist" id="playlistContainer"></div>
+
+  <script>
+    let allPpts = [];
+    let activeFilter = 'all';
+    let playingUrl = null;
+
+    async function loadPptList() {
+      try {
+        const res = await fetch('smartppt.html');
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+
+        const hubs = doc.querySelectorAll('.hub-grid');
+        hubs.forEach((grid, idx) => {
+          const cls = idx === 0 ? '6th' : '7th';
+          const clsLabel = idx === 0 ? '6ನೇ ತರಗತಿ' : '7ನೇ ತರಗತಿ';
+          const cards = grid.querySelectorAll('.hub-card');
+          cards.forEach(card => {
+            const isSoc = card.classList.contains('soc-title-card');
+            const sub = isSoc ? 'Social' : 'Science';
+            const subLabel = isSoc ? 'ಸಮಾಜ ವಿಜ್ಞಾನ' : 'ವಿಜ್ಞಾನ';
+            card.querySelectorAll('.ppt-link').forEach(el => {
+              const oc = el.getAttribute('onclick') || '';
+              const m = oc.match(/loadGoogleSlide\('([^']+)',\s*'([^']*)'\)/);
+              if (m && m[1]) {
+                allPpts.push({
+                  url: m[1],
+                  title: (m[2] || el.innerText.replace('➜', '')).trim(),
+                  cls,
+                  sub,
+                  tag: `${clsLabel} • ${subLabel}`
+                });
+              }
+            });
+          });
+        });
+
+        renderList();
+      } catch (e) {
+        document.getElementById('pptCount').innerText = 'ಪಟ್ಟಿ ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ!';
+      }
+    }
+
+    function setFilter(val, btn) {
+      activeFilter = val;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderList();
+    }
+
+    function playPpt(url, title) {
+      playingUrl = url;
+      let cleanUrl = url;
+      if (cleanUrl.includes('/preview')) {
+        cleanUrl = cleanUrl.replace('/preview', '/embed?rm=minimal&start=false&loop=false&delayms=60000');
+      } else if (!cleanUrl.includes('?')) {
+        cleanUrl += '?rm=minimal&start=false&loop=false';
+      }
+      document.getElementById('placeholder').style.display = 'none';
+      const frame = document.getElementById('pptFrame');
+      frame.style.display = 'block';
+      frame.src = cleanUrl;
+      document.getElementById('currentTitle').innerText = title;
+      renderList();
+    }
+
+    function controlSlide(action) {
+      if (!playingUrl) {
+        alert('ಮೊದಲು ಕೆಳಗಿನ ಯಾವುದಾದರೂ ಪಿಪಿಟಿ ಆಯ್ಕೆ ಮಾಡಿ!');
+        return;
+      }
+      const frame = document.getElementById('pptFrame');
+      frame.focus();
+      try {
+        frame.contentWindow.postMessage(
+          action === 'next' ? '{"command":"nextSlide"}' : '{"command":"prevSlide"}',
+          '*'
+        );
+      } catch (e) {}
+    }
+
+    function goFullscreen() {
+      if (!playingUrl) {
+        alert('ಮೊದಲು ಕೆಳಗಿನ ಯಾವುದಾದರೂ ಪಿಪಿಟಿ ಆಯ್ಕೆ ಮಾಡಿ!');
+        return;
+      }
+      const el = document.getElementById('playerContainer');
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    }
+
+    function renderList() {
+      const q = document.getElementById('pptSearch').value.toLowerCase();
+      const wrap = document.getElementById('playlistContainer');
+      wrap.innerHTML = '';
+      let shown = 0;
+
+      allPpts.forEach(item => {
+        const matchFilter = activeFilter === 'all' || item.cls === activeFilter || item.sub === activeFilter;
+        const matchSearch = item.title.toLowerCase().includes(q) || item.tag.toLowerCase().includes(q);
+        if (!matchFilter || !matchSearch) return;
+        shown++;
+
+        const row = document.createElement('div');
+        row.className = 'ppt-row' + (item.url === playingUrl ? ' playing' : '');
+        row.onclick = () => playPpt(item.url, item.title);
+        row.innerHTML = `
+          <div class="ppt-ico ${item.sub === 'Social' ? 'soc' : ''}">${item.sub === 'Social' ? '🌍' : '🔬'}</div>
+          <div class="row-info">
+            <div class="row-title">${item.title}</div>
+            <div class="row-meta">${item.tag}</div>
+          </div>
+        `;
+        wrap.appendChild(row);
+      });
+
+      document.getElementById('pptCount').innerText = `ಒಟ್ಟು ಪಿಪಿಟಿಗಳು: ${shown}`;
+    }
+
+    loadPptList();
+  </script>
+</body>
+</html>
