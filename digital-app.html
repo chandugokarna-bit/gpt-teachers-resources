@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <title>Digital Classroom App - GPT Teachers</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#050814">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050814;
+      --surface: #0f172a;
+      --card: #111827;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #00f2fe;
+      --pink: #ff007f;
+      --gold: #fbbf24;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0 0 30px 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Kannada', 'Segoe UI', sans-serif;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(2, 6, 23, 0.95);
+      backdrop-filter: blur(12px);
+      padding: 12px 14px;
+      border-bottom: 1.5px solid rgba(0, 242, 254, 0.35);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .back-btn {
+      background: #1e293b;
+      color: #fff;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    /* ಮಾಧ್ಯಮ ಸ್ವಿಚ್ (KM / EM) */
+    .medium-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .med-btn {
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #1e293b;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .med-btn.active {
+      background: linear-gradient(135deg, #00f2fe, #0284c7);
+      color: #020617;
+      border-color: transparent;
+    }
+
+    .search-box {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    /* ಫಿಲ್ಟರ್ ಚಿಪ್ಸ್ */
+    .chips-wrap {
+      padding: 10px 14px 4px 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chips-wrap::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--pink);
+      color: #fff;
+      border-color: var(--pink);
+    }
+
+    .status-bar {
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .list-container {
+      padding: 4px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .act-card {
+      background: var(--card);
+      border: 1px solid rgba(0, 242, 254, 0.2);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      color: #f8fafc;
+      transition: transform 0.12s, border-color 0.2s;
+    }
+
+    .act-card:active {
+      transform: scale(0.97);
+      border-color: var(--pink);
+    }
+
+    .act-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .act-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+    }
+
+    .act-info { min-width: 0; }
+
+    .act-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #f8fafc;
+    }
+
+    .act-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .play-arrow {
+      color: var(--cyan);
+      font-size: 18px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <a href="app.html" class="back-btn">← ಹೋಮ್</a>
+      <div class="header-title">🖥️ Digital Classroom</div>
+    </div>
+    <div class="medium-tabs">
+      <button class="med-btn active" id="btnKM" onclick="setMedium('digital.html', 'KM')">ಕನ್ನಡ ಮಾಧ್ಯಮ (KM)</button>
+      <button class="med-btn" id="btnEM" onclick="setMedium('emdigital.html', 'EM')">English Medium (EM)</button>
+    </div>
+    <input type="text" id="actSearch" class="search-box" placeholder="🔍 ಚಟುವಟಿಕೆ ಹುಡುಕಿ..." oninput="renderActivities()">
+  </header>
+
+  <div class="chips-wrap">
+    <button class="chip active" onclick="setClass('all', this)">ಎಲ್ಲಾ ತರಗತಿ</button>
+    <button class="chip" onclick="setClass('class6', this)">6ನೇ ತರಗತಿ</button>
+    <button class="chip" onclick="setClass('class7', this)">7ನೇ ತರಗತಿ</button>
+    <button class="chip" onclick="setClass('class8', this)">8ನೇ ತರಗತಿ</button>
+  </div>
+
+  <div class="status-bar" id="statusText">ಚಟುವಟಿಕೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</div>
+  <div class="list-container" id="listContainer"></div>
+
+  <script>
+    let allActivities = [];
+    let currentClass = 'all';
+    let currentMedium = 'KM';
+
+    async function setMedium(file, label) {
+      currentMedium = label;
+      document.getElementById('btnKM').classList.toggle('active', label === 'KM');
+      document.getElementById('btnEM').classList.toggle('active', label === 'EM');
+      document.getElementById('statusText').innerText = 'ಲೋಡ್ ಆಗುತ್ತಿದೆ...';
+      document.getElementById('listContainer').innerHTML = '';
+
+      try {
+        // ನಿಮ್ಮ ಮೂಲ digital.html / emdigital.html ನಿಂದ ನೇರವಾಗಿ ಎಲ್ಲಾ 800+ ಲಿಂಕ್‌ಗಳನ್ನು ತಾನಾಗಿಯೇ ಓದುತ್ತದೆ!
+        const res = await fetch(file);
+        const html = await res.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+
+        allActivities = [];
+        ['class6', 'class7', 'class8'].forEach(clsId => {
+          const section = doc.getElementById(clsId);
+          if (!section) return;
+          const cards = section.querySelectorAll('.subject-card, .glass-card');
+          cards.forEach(card => {
+            const subTitle = card.querySelector('h3') ? card.querySelector('h3').innerText.trim() : '';
+            const links = card.querySelectorAll('[onclick*="playActivity"]');
+            links.forEach(el => {
+              const oc = el.getAttribute('onclick') || '';
+              const match = oc.match(/playActivity\('([^']+)',\s*'([^']*)'\)/);
+              if (match && match[1] && !match[1].includes('ಇಲ್ಲಿ_ಲಿಂಕ್_ಹಾಕಿ')) {
+                allActivities.push({
+                  cls: clsId,
+                  clsLabel: clsId.replace('class', '') + 'th',
+                  sub: subTitle,
+                  url: match[1],
+                  title: (match[2] || el.innerText.replace('➜', '')).trim()
+                });
+              }
+            });
+          });
+        });
+
+        renderActivities();
+      } catch (e) {
+        document.getElementById('statusText').innerText = 'ಫೈಲ್ ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ!';
+      }
+    }
+
+    function setClass(cls, btn) {
+      currentClass = cls;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderActivities();
+    }
+
+    function renderActivities() {
+      const q = document.getElementById('actSearch').value.toLowerCase();
+      const container = document.getElementById('listContainer');
+      container.innerHTML = '';
+
+      let count = 0;
+      allActivities.forEach(item => {
+        if (currentClass !== 'all' && item.cls !== currentClass) return;
+        const hay = (item.title + ' ' + item.sub + ' ' + item.clsLabel).toLowerCase();
+        if (!hay.includes(q)) return;
+        count++;
+
+        const playerUrl = `activity-player.html?url=${encodeURIComponent(item.url)}&title=${encodeURIComponent(item.title)}`;
+        const a = document.createElement('a');
+        a.className = 'act-card';
+        a.href = playerUrl;
+        a.innerHTML = `
+          <div class="act-left">
+            <div class="act-ico">🎮</div>
+            <div class="act-info">
+              <div class="act-name">${item.title}</div>
+              <div class="act-meta">${item.clsLabel} • ${item.sub}</div>
+            </div>
+          </div>
+          <div class="play-arrow">›</div>
+        `;
+        container.appendChild(a);
+      });
+
+      document.getElementById('statusText').innerText = `ಒಟ್ಟು ಚಟುವಟಿಕೆಗಳು (${currentMedium}): ${count}`;
+    }
+
+    // URL ಪ್ಯಾರಾಮೀಟರ್ ಮೂಲಕ ನೇರವಾಗಿ EM ಅಥವಾ KM ಓಪನ್ ಮಾಡಲು
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('med') === 'em') {
+      setMedium('emdigital.html', 'EM');
+    } else {
+      setMedium('digital.html', 'KM');
+    }
+  </script>
+</body>
+</html>
