@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Interactive Player - GPT Teachers App</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
   <meta name="theme-color" content="#020617">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -23,25 +23,25 @@
 
     /* 🎮 ಮೇಲ್ಭಾಗದ ಆ್ಯಪ್ ಕಂಟ್ರೋಲ್ ಬಾರ್ */
     .player-header {
-      height: 52px;
+      height: 48px;
       background: linear-gradient(135deg, #020617, #0f172a);
-      border-bottom: 2px solid #00f2fe;
+      border-bottom: 1.5px solid #00f2fe;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 10px;
-      gap: 8px;
+      padding: 0 8px;
+      gap: 6px;
       flex-shrink: 0;
       z-index: 100;
     }
 
-    .btn-back {
+    .btn-back, .btn-ctrl {
       background: #1e293b;
       color: #fff;
-      border: 1px solid rgba(0, 242, 254, 0.4);
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 12px;
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      padding: 5px 10px;
+      border-radius: 16px;
+      font-size: 11.5px;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
@@ -49,7 +49,7 @@
     }
 
     .act-title {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: #fbbf24;
       white-space: nowrap;
@@ -63,21 +63,60 @@
       background: linear-gradient(135deg, #00f2fe, #0284c7);
       color: #020617;
       border: none;
-      padding: 6px 11px;
-      border-radius: 20px;
-      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 16px;
+      font-size: 11px;
       font-weight: 800;
       font-family: inherit;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    /* 🕹️ ಪೂರ್ತಿ ಸ್ಕ್ರೀನ್ ಆಟದ ಜಾಗ */
+    /* 🔧 ಜೂಮ್ / ಮೋಡ್ ಟೂಲ್‌ಬಾರ್ */
+    .toolbar {
+      height: 36px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 8px;
+      flex-shrink: 0;
+    }
+
+    .toolbar button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .toolbar button.active {
+      background: #00f2fe;
+      color: #020617;
+      border-color: #00f2fe;
+    }
+
+    /* 🕹️ ಪೂರ್ತಿ ಸ್ಕ್ರೀನ್ ಆಟದ ಜಾಗ (Auto-Scale Container) */
     .frame-wrap {
       flex: 1;
       width: 100%;
       position: relative;
-      background: #000;
+      background: #0b0f19;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .scale-stage {
+      transform-origin: top left;
+      width: 100%;
+      height: 100%;
     }
 
     iframe {
@@ -85,6 +124,7 @@
       height: 100%;
       border: none;
       background: #fff;
+      display: block;
     }
 
     .loader {
@@ -100,8 +140,8 @@
     }
 
     .spinner {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border: 4px solid rgba(0, 242, 254, 0.2);
       border-top-color: #00f2fe;
       border-radius: 50%;
@@ -119,12 +159,20 @@
     <button class="btn-fs" onclick="toggleFS()">⛶ ಫುಲ್ ಸ್ಕ್ರೀನ್</button>
   </header>
 
+  <div class="toolbar">
+    <button id="btnAuto" class="active" onclick="applyMode('auto')">📱 Auto-Fit</button>
+    <button id="btnDesk" onclick="applyMode('desktop')">🖥️ 1200px</button>
+    <button id="btnMob" onclick="applyMode('mobile')">🔄 100%</button>
+  </div>
+
   <div class="frame-wrap" id="frameWrap">
     <div class="loader" id="loader">
       <div class="spinner"></div>
       <div style="font-size: 13px; color: #38bdf8;">ಚಟುವಟಿಕೆ ಓಪನ್ ಆಗುತ್ತಿದೆ...</div>
     </div>
-    <iframe id="actFrame" allow="autoplay; fullscreen; microphone" allowfullscreen></iframe>
+    <div class="scale-stage" id="scaleStage">
+      <iframe id="actFrame" allow="autoplay; fullscreen; microphone" allowfullscreen></iframe>
+    </div>
   </div>
 
   <script>
@@ -135,21 +183,63 @@
     document.getElementById('actTitle').innerText = title;
 
     const frame = document.getElementById('actFrame');
+    const stage = document.getElementById('scaleStage');
+    const wrap = document.getElementById('frameWrap');
     const loader = document.getElementById('loader');
+
+    let currentMode = 'auto';
 
     if (url) {
       frame.src = url;
-      frame.onload = () => { loader.style.display = 'none'; };
+      frame.onload = () => {
+        loader.style.display = 'none';
+        applyMode('auto');
+      };
     } else {
       loader.innerHTML = '<div style="color:#f87171;">ಲಿಂಕ್ ಸಿಗಲಿಲ್ಲ!</div>';
     }
 
-    function goBack() {
-      if (document.referrer) {
-        window.history.back();
+    function applyMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.toolbar button').forEach(b => b.classList.remove('active'));
+
+      const vw = wrap.clientWidth;
+      const vh = wrap.clientHeight;
+
+      if (mode === 'auto') {
+        document.getElementById('btnAuto').classList.add('active');
+        // 1200px ಡೆಸ್ಕ್‌ಟಾಪ್ ಆಟವನ್ನು ಮೊಬೈಲ್ ಅಗಲಕ್ಕೆ ತಕ್ಕಂತೆ Auto-Fit ಮಾಡುತ್ತದೆ
+        const deskW = 1100;
+        if (vw < deskW) {
+          const scale = vw / deskW;
+          stage.style.width = deskW + 'px';
+          stage.style.height = Math.ceil(vh / scale) + 'px';
+          stage.style.transform = `scale(${scale})`;
+        } else {
+          stage.style.width = '100%';
+          stage.style.height = '100%';
+          stage.style.transform = 'none';
+        }
+      } else if (mode === 'desktop') {
+        document.getElementById('btnDesk').classList.add('active');
+        stage.style.width = '1200px';
+        stage.style.height = '100%';
+        stage.style.transform = 'none';
       } else {
-        window.location.href = 'digital-app.html';
+        document.getElementById('btnMob').classList.add('active');
+        stage.style.width = '100%';
+        stage.style.height = '100%';
+        stage.style.transform = 'none';
       }
+    }
+
+    window.addEventListener('resize', () => {
+      if (currentMode === 'auto') applyMode('auto');
+    });
+
+    function goBack() {
+      if (document.referrer) window.history.back();
+      else window.location.href = 'digital-app.html';
     }
 
     function toggleFS() {
