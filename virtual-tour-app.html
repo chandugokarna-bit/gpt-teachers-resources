@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <title>3D ವರ್ಚುವಲ್ ಟೂರ್ - GPT Teachers App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#050814">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050814;
+      --surface: #0f172a;
+      --card: #111827;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #00f2fe;
+      --gold: #fbbf24;
+      --green: #10b981;
+      --pink: #ff007f;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0 0 28px 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Kannada', 'Segoe UI', sans-serif;
+    }
+
+    /* 🛸 ಮೇಲ್ಭಾಗದಲ್ಲಿ ಫಿಕ್ಸ್ ಆಗಿರುವ 3D ಟೂರ್ ಸ್ಕ್ರೀನ್ */
+    .sticky-player-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #020617;
+      border-bottom: 1.5px solid rgba(0, 242, 254, 0.35);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #020617;
+    }
+
+    .back-btn {
+      background: #1e293b;
+      color: #fff;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .player-title-bar {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.4px;
+    }
+
+    .tour-box {
+      position: relative;
+      width: 100%;
+      padding-top: 58%;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .tour-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #090d16;
+    }
+
+    .player-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #0f172a 0%, #050814 70%, #000 100%);
+      text-align: center;
+      padding: 16px;
+      z-index: 5;
+    }
+
+    .welcome-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 10px;
+      background: rgba(0, 242, 254, 0.1);
+      box-shadow: 0 0 22px rgba(0, 242, 254, 0.45);
+    }
+
+    .welcome-title {
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, #00f2fe, #fbbf24, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .welcome-hint {
+      font-size: 11px;
+      color: #38bdf8;
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+
+    .now-playing-info {
+      padding: 9px 12px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .now-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .fs-btn {
+      background: linear-gradient(135deg, #00f2fe, #0284c7);
+      color: #020617;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* 🔍 ಸರ್ಚ್ & ಫಿಲ್ಟರ್ ಚಿಪ್ಸ್ */
+    .controls-wrap {
+      padding: 12px 12px 6px 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--cyan);
+      color: #020617;
+      border-color: var(--cyan);
+    }
+
+    .count-bar {
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 2px 14px 8px 14px;
+      font-weight: 600;
+    }
+
+    /* 🎴 ಟೂರ್ ಕಾರ್ಡ್ ಲಿಸ್ಟ್ */
+    .tour-list {
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tour-card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.2s, background 0.2s;
+    }
+
+    .tour-card:active {
+      transform: scale(0.98);
+    }
+
+    .tour-card.playing {
+      background: #172554;
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 242, 254, 0.2);
+    }
+
+    .tour-ico {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .tour-ico.science {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(135deg, #064e3b, #0f172a);
+    }
+
+    .tour-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tour-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+
+    .tour-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tour-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--gold);
+    }
+
+    .tour-badge.science {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .launch-ico {
+      font-size: 18px;
+      color: var(--cyan);
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🛸 ಫಿಕ್ಸ್ಡ್ 3D ವರ್ಚುವಲ್ ಟೂರ್ ಸ್ಕ್ರೀನ್ -->
+  <div class="sticky-player-wrap">
+    <div class="top-bar">
+      <a href="app.html" class="back-btn">← ಹೋಮ್</a>
+      <div class="player-title-bar">🌐 3D VIRTUAL TOUR</div>
+    </div>
+    <div class="tour-box" id="playerContainer">
+      <div class="player-placeholder" id="placeholder">
+        <div class="welcome-icon">🛸</div>
+        <div class="welcome-title">WELCOME TO 3D VIRTUAL TOUR STUDIO</div>
+        <div class="welcome-sub">ಶಿಕ್ಷಕರ ಶೈಕ್ಷಣಿಕ ಸಂಪನ್ಮೂಲಗಳು, ಕಾರವಾರ</div>
+        <div class="welcome-hint">▼ ಪ್ರವಾಸ ಆರಂಭಿಸಲು ಕೆಳಗಿನ ಯಾವುದಾದರೂ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ</div>
+      </div>
+      <iframe id="tourFrame" src="" allow="accelerometer; autoplay; fullscreen; xr-spatial-tracking" allowfullscreen style="display:none;"></iframe>
+    </div>
+    <div class="now-playing-info">
+      <h2 class="now-title" id="currentTitle">ಸ್ಥಳವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ</h2>
+      <button class="fs-btn" onclick="goFullscreen()">⛶ ಫುಲ್ ಸ್ಕ್ರೀನ್</button>
+    </div>
+  </div>
+
+  <!-- 🔍 ಸರ್ಚ್ & ಫಿಲ್ಟರ್ ಚಿಪ್ಸ್ -->
+  <div class="controls-wrap">
+    <input type="text" id="tourSearch" class="search-input" placeholder="🔍 ಸ್ಥಳದ ಹೆಸರು ಹುಡುಕಿ (ಹಂಪಿ, ತಾಜ್ ಮಹಲ್, ಸೌರಮಂಡಲ)..." oninput="renderTours()">
+    <div class="chips-row">
+      <button class="chip active" onclick="setFilter('all', this)">ಎಲ್ಲವೂ</button>
+      <button class="chip" onclick="setFilter('history', this)">ಇತಿಹಾಸ 3D</button>
+      <button class="chip" onclick="setFilter('science', this)">ವಿಜ್ಞಾನ & ಭೂಗೋಳ</button>
+      <button class="chip" onclick="setFilter('karnataka', this)">ಕರ್ನಾಟಕ ತಾಣಗಳು</button>
+    </div>
+  </div>
+
+  <div class="count-bar" id="tourCount"></div>
+  <div class="tour-list" id="tourList"></div>
+
+  <script>
+    const tours = [
+      // ಇತಿಹಾಸ 3D
+      { url: "resources/virtualtour/pattadakallu.html", title: "ಚಾಲುಕ್ಯ ಸಾಮ್ರಾಜ್ಯ - ಪಟ್ಟದಕಲ್ಲು", desc: "ವಿರೂಪಾಕ್ಷ ದೇವಸ್ಥಾನ ಮತ್ತು ಆವರಣದ 360 ಡಿಗ್ರಿ ವರ್ಚುವಲ್ ನೋಟ", icon: "👑", cat: "history", tag: "ಇತಿಹಾಸ 3D" },
+      { url: "resources/virtualtour/ವಿಜಯಪುರ ಭವ್ಯ ಗೋಲಗುಂಬಜ್ ವರ್ಚುವಲ್ ದರ್ಶನ.html", title: "ಬಿಜಾಪುರ ಗೋಲಗುಂಬಜ್", desc: "ಬಿಜಾಪುರ ಗೋಲಗುಂಬಜ್ ಆವರಣದ 360 ಡಿಗ್ರಿ ವರ್ಚುವಲ್ ನೋಟ", icon: "👑", cat: "history", tag: "ಇತಿಹಾಸ 3D" },
+      { url: "resources/virtualtour/ಆಗ್ರಾ ಭವ್ಯ ತಾಜ್‌ಮಹಲ್ ವರ್ಚುವಲ್ ದರ್ಶನ.html", title: "ಮೊಘಲ್ ಸಾಮ್ರಾಜ್ಯ - ತಾಜ್ ಮಹಲ್", desc: "ಭಾರತದ ಹೆಮ್ಮೆಯ ಜಗತ್ತಿನ ಅದ್ಭುತದ ಡಿಜಿಟಲ್ 3D ದರ್ಶನ", icon: "🕌", cat: "history", tag: "ಇತಿಹಾಸ 3D" },
+
+      // ವಿಜ್ಞಾನ & ಭೂಗೋಳ
+      { url: "https://www.solarsystemscope.com/iframe", title: "ಸೌರಮಂಡಲ ಯಾನ (Solar System)", desc: "ಗ್ರಹಗಳು ಮತ್ತು ನಕ್ಷತ್ರ ಮಂಡಲಗಳ ಇಂಟರಾಕ್ಟಿವ್ 3D ಸ್ಪೇಸ್ ಯಾನ", icon: "🚀", cat: "science", tag: "ವಿಜ್ಞಾನ & ಭೂಗೋಳ" },
+      { url: "https://secs.world/?ref=threejsresources/iframe", title: "ಭೂಖಂಡಗಳ ಅನ್ವೇಷಣೆ", desc: "ಇಂಟರಾಕ್ಟಿವ್ 3D ತಂತ್ರಜ್ಞಾನದ ಮೂಲಕ ಜಗತ್ತಿನ ಭೂಖಂಡಗಳ ಲೈವ್ ಪರಿಶೋಧನೆ", icon: "🌍", cat: "science", tag: "ವಿಜ್ಞಾನ & ಭೂಗೋಳ" },
+      { url: "https://phet.colorado.edu/sims/html/interactive-simulations/latest/interactive-simulations_all.html", title: "ವರ್ಚುವಲ್ ಸೈನ್ಸ್ ಲ್ಯಾಬ್", desc: "ಭೌತವಿಜ್ಞಾನ ಮತ್ತು ರಸಾಯನಶಾಸ್ತ್ರದ ಇಂಟರಾಕ್ಟಿವ್ ಲೈವ್ ಪ್ರಯೋಗಗಳು", icon: "🧪", cat: "science", tag: "ವಿಜ್ಞಾನ & ಭೂಗೋಳ" },
+
+      // ಕರ್ನಾಟಕದ ಪ್ರವಾಸಿ ಮತ್ತು ಐತಿಹಾಸಿಕ ತಾಣಗಳು
+      { url: "resources/virtual/ಹಂಪಿ ವಿಜಯ ವಿಠ್ಠಲ ದೇವಾಲಯದ ಆವರಣ.html", title: "ಹಂಪಿ ವಿಜಯ ವಿಠ್ಠಲ ದೇವಾಲಯ", desc: "ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯದ ಭವ್ಯ ಕಲ್ಲಿನ ರಥದ 360 ಡಿಗ್ರಿ ವರ್ಚುವಲ್ ನೋಟ", icon: "🏛️", cat: "karnataka", tag: "ಕರ್ನಾಟಕ" },
+      { url: "resources/virtualtour/ಕುಪ್ಪಳ್ಳಿ ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ಕವಿಮನೆ ವರ್ಚುವಲ್ ದರ್ಶನ.html", title: "ಕುಪ್ಪಳ್ಳಿ ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ಕವಿಮನೆ", desc: "ರಾಷ್ಟ್ರಕವಿ ಕುವೆಂಪು ಅವರ ಜನ್ಮಸ್ಥಳ ಕವಿಮನೆಯ ಡಿಜಿಟಲ್ ದರ್ಶನ", icon: "🏠", cat: "karnataka", tag: "ಕರ್ನಾಟಕ" },
+      { url: "resources/virtualtour/ಯಾಣ ಪ್ರಕೃತಿಯ ವಿಸ್ಮಯ ಕಪ್ಪು ಶಿಲಾ ಗುಹೆಗಳು.html", title: "ಯಾಣ ಕಪ್ಪು ಶಿಲಾ ಗುಹೆಗಳು", desc: "ಉತ್ತರ ಕನ್ನಡ ಜಿಲ್ಲೆಯ ಭವ್ಯ ಯಾಣ ಶಿಲಾ ಗಿರಿಗಳ ಅದ್ಭುತ ನೋಟ", icon: "⛰️", cat: "karnataka", tag: "ಕರ್ನಾಟಕ" },
+      { url: "resources/virtualtour/ಹೊನ್ನಾವರ ನೈಸರ್ಗಿಕ ಹಿನ್ನೀರು ಮತ್ತು ಶರಾವತಿ ನದಿ ತೀರ.html", title: "ಹೊನ್ನಾವರ ಹಿನ್ನೀರು ಮತ್ತು ಶರಾವತಿ ತೀರ", desc: "ಹೊನ್ನಾವರ ಮಾಂಗ್ರೋವ್ ದ್ವೀಪಗಳ ಸುಂದರ ನೋಟ", icon: "🚤", cat: "karnataka", tag: "ಕರ್ನಾಟಕ" },
+      { url: "resources/virtualtour/ಶ್ರವಣಬೆಳಗೊಳ ಭವ್ಯ ಶ್ರೀ ಗೊಮ್ಮಟೇಶ್ವರ ಬಾಹುಬಲಿ ಸ್ವಾಮಿ ದರ್ಶನ.html", title: "ಶ್ರವಣಬೆಳಗೊಳ ಗೊಮ್ಮಟೇಶ್ವರ ದರ್ಶನ", desc: "ವಿಶ್ವಪ್ರಸಿದ್ಧ ಏಕಶಿಲಾ ಗೊಮ್ಮಟೇಶ್ವರ ಬಾಹುಬಲಿ ಸ್ವಾಮಿ ದರ್ಶನ", icon: "🙏", cat: "karnataka", tag: "ಕರ್ನಾಟಕ" },
+      { url: "resources/virtualtour/ಆಗುಂಬೆ ಪಶ್ಚಿಮ ಘಟ್ಟಗಳ ಭವ್ಯ ಘಾಟಿ ಮತ್ತು ಮಳೆಕಾಡು.html", title: "ಆಗುಂಬೆ ಪಶ್ಚಿಮ ಘಟ್ಟಗಳ ಘಾಟಿ", desc: "ದಕ್ಷಿಣದ ಚಿರಾಪುಂಜಿ ಆಗುಂಬೆಯ ಘಾಟ್ ಮತ್ತು ಸೂರ್ಯಾಸ್ತದ ನೋಟ", icon: "🌄", cat: "karnataka", tag: "ಕರ್ನಾಟಕ" },
+      { url: "resources/virtualtour/ಹಳೇಬೀಡು ಭವ್ಯ ಹೊಯ್ಸಳೇಶ್ವರ ದೇವಾಲಯ ವರ್ಚುವಲ್ ದರ್ಶನ.html", title: "ಹಳೇಬೀಡು ಹೊಯ್ಸಳೇಶ್ವರ ದೇವಾಲಯ", desc: "ಹೊಯ್ಸಳ ಶಿಲ್ಪಕಲೆಯ ಅದ್ಭುತ ದೇಗುಲದ ಆವರಣದ ನೋಟ", icon: "🛕", cat: "karnataka", tag: "ಕರ್ನಾಟಕ" },
+      { url: "resources/virtualtour/ಬೇಲೂರು ಭವ್ಯ ಶ್ರೀ ಚೆನ್ನಕೇಶವ ದೇವಾಲಯ ವರ್ಚುವಲ್ ದರ್ಶನ.html", title: "ಬೇಲೂರು ಶ್ರೀ ಚೆನ್ನಕೇಶವ ದೇವಾಲಯ", desc: "ಶಿಲಾಬಾಲಿಕೆಯರ ಬೇಲೂರು ಚೆನ್ನಕೇಶವ ಸ್ವಾಮಿ ದೇವಸ್ಥಾನದ ನೋಟ", icon: "🛕", cat: "karnataka", tag: "ಕರ್ನಾಟಕ" },
+      { url: "resources/virtualtour/aihole.html", title: "ಐಹೊಳೆ ವಾಸ್ತುಶಿಲ್ಪದ ತೊಟ್ಟಿಲು", desc: "ಐಹೊಳೆಯ ಐತಿಹಾಸಿಕ ಚಾಲುಕ್ಯರ ಶಿಲ್ಪಕಲಾ ಸಂಕೀರ್ಣ", icon: "🏛️", cat: "karnataka", tag: "ಕರ್ನಾಟಕ" },
+      { url: "resources/virtualtour/ಎಲ್ಲೋರಾ ಜಗತ್ಪ್ರಸಿದ್ಧ ಕೈಲಾಸನಾಥ ಏಕಶಿಲಾ ದೇವಾಲಯ.html", title: "ಎಲ್ಲೋರಾ ಕೈಲಾಸನಾಥ ಏಕಶಿಲಾ ದೇವಾಲಯ", desc: "ಒಂದೇ ಬಂಡೆಯಲ್ಲಿ ಕೆತ್ತಿದ ಜಗತ್ತಿನ ವಿಸ್ಮಯ ದೇವಾಲಯದ ನೋಟ", icon: "⛰️", cat: "history", tag: "ಇತಿಹಾಸ 3D" },
+      { url: "resources/virtualtour/mirjan fort360.html", title: "ಮಿರ್ಜಾನ ಕೋಟೆ, ಉತ್ತರ ಕನ್ನಡ", desc: "ಮಿರ್ಜಾನ ಭವ್ಯ ಹೆರಿಟೇಜ್ ಕೋಟೆಯ 360 ಡಿಗ್ರಿ ವರ್ಚುವಲ್ ದರ್ಶನ", icon: "🏰", cat: "karnataka", tag: "ಕರ್ನಾಟಕ" },
+      { url: "resources/virtualtour/badami1.html", title: "ದಕ್ಷಿಣ ಭಾರತದ ರಾಜಮನೆತನಗಳ 3D ಮ್ಯೂಸಿಯಂ", desc: "ದಕ್ಷಿಣ ಭಾರತದ ರಾಜಮನೆತನಗಳ 3D ಸೈಬರ್ ಮ್ಯೂಸಿಯಂ", icon: "🏺", cat: "karnataka", tag: "ಕರ್ನಾಟಕ" }
+    ];
+
+    let activeFilter = 'all';
+    let playingUrl = null;
+
+    function setFilter(val, btn) {
+      activeFilter = val;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderTours();
+    }
+
+    function startTour(url, title) {
+      playingUrl = url;
+      document.getElementById('placeholder').style.display = 'none';
+      const frame = document.getElementById('tourFrame');
+      frame.style.display = 'block';
+      frame.src = url;
+      document.getElementById('currentTitle').innerText = title;
+      renderTours();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goFullscreen() {
+      if (!playingUrl) {
+        alert("ಮೊದಲು ಕೆಳಗಿನ ಯಾವುದಾದರೂ ವರ್ಚುವಲ್ ಟೂರ್ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ!");
+        return;
+      }
+      const el = document.getElementById('playerContainer');
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    }
+
+    function renderTours() {
+      const q = document.getElementById('tourSearch').value.toLowerCase();
+      const wrap = document.getElementById('tourList');
+      wrap.innerHTML = '';
+      let shown = 0;
+
+      tours.forEach(t => {
+        const matchFilter = activeFilter === 'all' || t.cat === activeFilter;
+        const matchSearch = (t.title + ' ' + t.desc + ' ' + t.tag).toLowerCase().includes(q);
+        if (!matchFilter || !matchSearch) return;
+        shown++;
+
+        const isSci = t.cat === 'science';
+        const card = document.createElement('div');
+        card.className = 'tour-card' + (t.url === playingUrl ? ' playing' : '');
+        card.onclick = () => startTour(t.url, t.title);
+        card.innerHTML = `
+          <div class="tour-ico ${isSci ? 'science' : ''}">${t.icon}</div>
+          <div class="tour-info">
+            <div class="tour-name">${t.title}</div>
+            <div class="tour-desc">${t.desc}</div>
+            <span class="tour-badge ${isSci ? 'science' : ''}">${t.url === playingUrl ? '● ಈಗ ಚಾಲನೆಯಲ್ಲಿದೆ' : t.tag}</span>
+          </div>
+          <div class="launch-ico">›</div>
+        `;
+        wrap.appendChild(card);
+      });
+
+      document.getElementById('tourCount').innerText = `ಒಟ್ಟು ವರ್ಚುವಲ್ ಟೂರ್‌ಗಳು: ${shown}`;
+    }
+
+    renderTours();
+  </script>
+</body>
+</html>
