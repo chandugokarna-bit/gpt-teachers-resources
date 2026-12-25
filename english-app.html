@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <title>English Grammar & Comics - GPT Teachers App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#050814">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #050814;
+      --surface: #0f172a;
+      --card: #111827;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #00f2fe;
+      --gold: #fbbf24;
+      --pink: #ff007f;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0 0 28px 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Kannada', 'Segoe UI', sans-serif;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.95);
+      backdrop-filter: blur(12px);
+      padding: 12px 14px 10px 14px;
+      border-bottom: 1.5px solid rgba(0, 242, 254, 0.35);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .back-btn {
+      background: #1e293b;
+      color: #fff;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      white-space: nowrap;
+    }
+
+    .header-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-box {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .chips-wrap {
+      padding: 10px 12px 4px 12px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chips-wrap::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, #00f2fe, #0284c7);
+      color: #020617;
+      border-color: transparent;
+    }
+
+    .status-bar {
+      padding: 6px 14px;
+      font-size: 11.5px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* 📱 2×2 ಮೊಬೈಲ್ ಗ್ರಿಡ್ */
+    .comic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+      padding: 4px 12px;
+    }
+
+    .comic-card {
+      background: var(--card);
+      border: 1.5px solid rgba(0, 242, 254, 0.25);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+
+    .comic-card:active {
+      transform: scale(0.96);
+      border-color: var(--pink);
+    }
+
+    .thumb-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .thumb-box canvas {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 11px;
+      gap: 6px;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .comic-title {
+      padding: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      text-align: center;
+      line-height: 1.3;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .empty-card {
+      grid-column: 1 / -1;
+      background: #111827;
+      border: 1.5px dashed rgba(0, 242, 254, 0.4);
+      border-radius: 16px;
+      padding: 36px 20px;
+      text-align: center;
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+
+    /* 📖 ಪೂರ್ತಿ ಸ್ಕ್ರೀನ್ PDF ವೀಕ್ಷಕ */
+    .pdf-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #020617;
+      flex-direction: column;
+    }
+
+    .pdf-modal.open { display: flex; }
+
+    .modal-header {
+      height: 52px;
+      background: #0f172a;
+      border-bottom: 1.5px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .modal-btn {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(0, 242, 254, 0.45);
+      padding: 6px 12px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .modal-btn.dl {
+      background: #10b981;
+      border-color: #34d399;
+    }
+
+    .modal-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      text-align: center;
+    }
+
+    .modal-frame-wrap {
+      flex: 1;
+      width: 100%;
+      background: #1e293b;
+    }
+
+    .modal-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <a href="app.html" class="back-btn">← ಹೋಮ್</a>
+      <div class="header-title">💬 English Grammar & Comics</div>
+    </div>
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search grammar or comic lesson..." oninput="renderGrid()">
+  </header>
+
+  <div class="chips-wrap">
+    <button class="chip active" id="chip-grammar" onclick="setCat('grammar', this)">Grammar & Spoken (10)</button>
+    <button class="chip" id="chip-6th" onclick="setCat('6th', this)">6th Comics (8)</button>
+    <button class="chip" id="chip-7th" onclick="setCat('7th', this)">7th Comics (8)</button>
+    <button class="chip" id="chip-8th" onclick="setCat('8th', this)">8th Comics</button>
+  </div>
+
+  <div class="status-bar" id="statusBar"></div>
+  <div class="comic-grid" id="comicGrid"></div>
+
+  <!-- ಪೂರ್ತಿ ಸ್ಕ್ರೀನ್ PDF ವೀಕ್ಷಕ -->
+  <div class="pdf-modal" id="pdfModal">
+    <div class="modal-header">
+      <button class="modal-btn" onclick="closePdf()">← ಹಿಂದೆ</button>
+      <div class="modal-title" id="modalTitle">PDF</div>
+      <a class="modal-btn dl" id="modalDownload" href="#" download>📥</a>
+    </div>
+    <div class="modal-frame-wrap">
+      <iframe id="modalFrame" src=""></iframe>
+    </div>
+  </div>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const items = [
+      // 🗣️ Spoken English & Grammar (10)
+      { cat: "grammar", title: "⏳ 12 Tenses", url: "https://chandugokarna-bit.github.io/gpt-teachers-resources/spokenenpdf/12%20Tenses.pdf", alt: "https://chandugokarna-bit.github.io/gpt-teachers-files/spokenenpdf/12%20Tenses.pdf" },
+      { cat: "grammar", title: "🅰️ Articles (A, An, The)", url: "https://chandugokarna-bit.github.io/gpt-teachers-resources/spokenenpdf/Articles%20.pdf", alt: "https://chandugokarna-bit.github.io/gpt-teachers-files/spokenenpdf/Articles%20.pdf" },
+      { cat: "grammar", title: "🤝 Helping Verbs", url: "https://chandugokarna-bit.github.io/gpt-teachers-resources/spokenenpdf/Helping%20verbs.pdf", alt: "https://chandugokarna-bit.github.io/gpt-teachers-files/spokenenpdf/Helping%20verbs.pdf" },
+      { cat: "grammar", title: "👤 Persons (1st, 2nd & 3rd)", url: "https://chandugokarna-bit.github.io/gpt-teachers-resources/spokenenpdf/Persons%20.pdf", alt: "https://chandugokarna-bit.github.io/gpt-teachers-files/spokenenpdf/Persons%20.pdf" },
+      { cat: "grammar", title: "❓ Question Tags", url: "https://chandugokarna-bit.github.io/gpt-teachers-resources/spokenenpdf/Question%20tags.pdf", alt: "https://chandugokarna-bit.github.io/gpt-teachers-files/spokenenpdf/Question%20tags.pdf" },
+      { cat: "grammar", title: "📖 Reading Simple Sentences (Part 1)", url: "https://chandugokarna-bit.github.io/gpt-teachers-resources/spokenenpdf/Reading%20simple%20sentences.pdf", alt: "https://chandugokarna-bit.github.io/gpt-teachers-files/spokenenpdf/Reading%20simple%20sentences.pdf" },
+      { cat: "grammar", title: "📑 Reading Simple Sentences (Part 2)", url: "https://chandugokarna-bit.github.io/gpt-teachers-resources/spokenenpdf/Reading%20simple%20sentences2.pdf", alt: "https://chandugokarna-bit.github.io/gpt-teachers-files/spokenenpdf/Reading%20simple%20sentences2.pdf" },
+      { cat: "grammar", title: "👁️ Sight Words", url: "https://chandugokarna-bit.github.io/gpt-teachers-resources/spokenenpdf/Sight%20words.pdf", alt: "https://chandugokarna-bit.github.io/gpt-teachers-files/spokenenpdf/Sight%20words.pdf" },
+      { cat: "grammar", title: "📝 English Grammar Basics", url: "https://chandugokarna-bit.github.io/gpt-teachers-resources/spokenenpdf/grammar.pdf", alt: "https://chandugokarna-bit.github.io/gpt-teachers-files/spokenenpdf/grammar.pdf" },
+      { cat: "grammar", title: "🔢 Numbers in Words", url: "https://chandugokarna-bit.github.io/gpt-teachers-resources/spokenenpdf/numbers.pdf", alt: "https://chandugokarna-bit.github.io/gpt-teachers-files/spokenenpdf/numbers.pdf" },
+
+      // 🎒 6th English Comics (8)
+      { cat: "6th", title: "🦗 A Chat with a Grasshopper", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/6th/A%20Chat%20with%20a%20Grasshopper.pdf" },
+      { cat: "6th", title: "✉️ A Letter from Obama to his daughters", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/6th/A%20letter%20from%20Obama%20to%20his%20daughters.pdf" },
+      { cat: "6th", title: "🌸 A Sonnet for my incomparable mother", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/6th/A%20sonet%20for%20my%20incomparable%20mother.pdf" },
+      { cat: "6th", title: "👥 My People", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/6th/My%20people.pdf" },
+      { cat: "6th", title: "✈️ Neeraj Bhanot", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/6th/Neeraj%20bhanot.pdf" },
+      { cat: "6th", title: "🪰 The Fly", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/6th/The%20Fly.pdf" },
+      { cat: "6th", title: "🏆 The Way to Succeed", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/6th/The%20way%20to%20succeed.pdf" },
+      { cat: "6th", title: "🌟 Where there is a will there is a way", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/6th/Where%20there%20is%20a%20will%20there%20is%20a%20way.pdf" },
+
+      // 📚 7th English Comics (8)
+      { cat: "7th", title: "🕊️ Abou Ben Adhem", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/7th/ABOU%20BEN%20ADHEM.pdf" },
+      { cat: "7th", title: "💌 Dear Grandma Grandpa", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/7th/Dear%20grandma%20grandpa.pdf" },
+      { cat: "7th", title: "🚀 Journey to the Top", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/7th/Journey%20to%20the%20top.pdf" },
+      { cat: "7th", title: "🏔️ Mountain Climbing", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/7th/Mountain%20Climbing.pdf" },
+      { cat: "7th", title: "🏡 Nest with Grandparents", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/7th/Nest%20with%20grandparents.pdf" },
+      { cat: "7th", title: "🥣 The Wonder Bowl", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/7th/THE%20WONDER%20BOWL.pdf" },
+      { cat: "7th", title: "⚡ The Quarrel (Poem)", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/7th/The%20Quarrel%20poem%20.pdf" },
+      { cat: "7th", title: "💎 Wealth and Values", url: "https://chandugokarna-bit.github.io/gpt-teachers-files/englishcomiclesson/7th/wealth%20and%20values.pdf" }
+    ];
+
+    let activeCat = 'grammar';
+
+    function setCat(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const grid = document.getElementById('comicGrid');
+      const status = document.getElementById('statusBar');
+      grid.innerHTML = '';
+
+      if (activeCat === '8th') {
+        status.innerText = '8th Standard English Comics';
+        grid.innerHTML = `
+          <div class="empty-card">
+            <div style="font-size: 46px; margin-bottom: 10px;">🚀</div>
+            <h3 style="margin: 0 0 8px 0; color: #fbbf24;">ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ (Coming Soon)</h3>
+            <p style="margin: 0; font-size: 13px; color: #94a3b8;">8ನೇ ತರಗತಿಯ ಇಂಗ್ಲಿಷ್ ಕಾಮಿಕ್ಸ್ ಪಾಠಗಳ PDF ಸಂಪನ್ಮೂಲಗಳು ಸಿದ್ಧಗೊಳ್ಳುತ್ತಿವೆ.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = items.filter(i => i.cat === activeCat && i.title.toLowerCase().includes(q));
+      status.innerText = `ಒಟ್ಟು ಸಂಪನ್ಮೂಲಗಳು: ${filtered.length}`;
+
+      filtered.forEach((c, idx) => {
+        const card = document.createElement('div');
+        card.className = 'comic-card';
+        card.onclick = () => openPdf(c.url, c.title);
+        const id = `thumb-${activeCat}-${idx}`;
+        card.innerHTML = `
+          <div class="thumb-box" id="${id}">
+            <div class="thumb-loading"><span>📖</span><span>ಲೋಡ್ ಆಗುತ್ತಿದೆ...</span></div>
+          </div>
+          <div class="comic-title">${c.title}</div>
+        `;
+        grid.appendChild(card);
+        renderThumbnail(c.url, c.alt, id, card, c.title);
+      });
+    }
+
+    async function renderThumbnail(url, altUrl, containerId, cardEl, title) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      try {
+        const pdf = await pdfjsLib.getDocument(url).promise;
+        await drawPage(pdf, box);
+      } catch (e) {
+        if (altUrl) {
+          try {
+            const pdf2 = await pdfjsLib.getDocument(altUrl).promise;
+            cardEl.onclick = () => openPdf(altUrl, title);
+            await drawPage(pdf2, box);
+            return;
+          } catch (e2) {}
+        }
+        if (document.getElementById(containerId)) {
+          box.innerHTML = '<div class="thumb-loading"><span style="font-size:32px;">📘</span><span>ಓದಲು ಕ್ಲಿಕ್ ಮಾಡಿ</span></div>';
+        }
+      }
+    }
+
+    async function drawPage(pdf, box) {
+      const page = await pdf.getPage(1);
+      const viewport = page.getViewport({ scale: 0.6 });
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      box.innerHTML = '';
+      box.appendChild(canvas);
+    }
+
+    function openPdf(url, title) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalDownload').href = url;
+      document.getElementById('modalFrame').src = 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(url);
+      document.getElementById('pdfModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePdf() {
+      document.getElementById('pdfModal').classList.remove('open');
+      document.getElementById('modalFrame').src = '';
+      document.body.style.overflow = '';
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialCat = params.get('cat') || 'grammar';
+    const chipBtn = document.getElementById('chip-' + initialCat) || document.getElementById('chip-grammar');
+    setCat(chipBtn ? initialCat : 'grammar', chipBtn);
+  </script>
+</body>
+</html>
