@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <title>3D ವರ್ಚುವಲ್ ಟೂರ್ - GPT Teachers App</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- ✅ ಜೂಮ್ & ಟಚ್ ಸ್ಮೂತ್ ಆಗಲು viewport ಸರಿಪಡಿಸಲಾಗಿದೆ -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <meta name="theme-color" content="#050814">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -65,12 +66,15 @@
       letter-spacing: 0.4px;
     }
 
+    /* ✅ 360° ತಿರುಗಿಸಲು ಮತ್ತು ಜೂಮ್ ಮಾಡಲು touch-action: none ಮತ್ತು 72% ಎತ್ತರ */
     .tour-box {
       position: relative;
       width: 100%;
-      padding-top: 58%;
+      padding-top: 72%;
       background: #000;
       overflow: hidden;
+      touch-action: none;
+      overscroll-behavior: contain;
     }
 
     .tour-box iframe {
@@ -80,6 +84,40 @@
       height: 100%;
       border: none;
       background: #090d16;
+      touch-action: none;
+    }
+
+    /* ಫುಲ್‌ಸ್ಕ್ರೀನ್ / ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್‌ನಲ್ಲಿ ಕಾಣುವ ತೇಲುವ ರೀಸೆಟ್ & ಎಕ್ಸಿಟ್ ಬಟನ್‌ಗಳು */
+    .fs-floating-controls {
+      display: none;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 9999;
+      gap: 8px;
+    }
+
+    #playerContainer:fullscreen .fs-floating-controls,
+    #playerContainer:-webkit-full-screen .fs-floating-controls {
+      display: flex;
+    }
+
+    .fs-ctrl-btn {
+      background: rgba(2, 6, 23, 0.85);
+      color: #00f2fe;
+      border: 1.5px solid #00f2fe;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .fs-ctrl-btn.exit {
+      color: #ff6b81;
+      border-color: #f43f5e;
     }
 
     .player-placeholder {
@@ -133,17 +171,17 @@
     }
 
     .now-playing-info {
-      padding: 9px 12px;
+      padding: 9px 10px;
       background: var(--surface);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
     }
 
     .now-title {
       margin: 0;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--gold);
       white-space: nowrap;
@@ -152,13 +190,32 @@
       flex: 1;
     }
 
+    .action-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .reset-btn {
+      background: #1e293b;
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
     .fs-btn {
       background: linear-gradient(135deg, #00f2fe, #0284c7);
       color: #020617;
       border: none;
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 10px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       font-family: inherit;
       white-space: nowrap;
@@ -321,17 +378,25 @@
       <div class="player-title-bar">🌐 3D VIRTUAL TOUR</div>
     </div>
     <div class="tour-box" id="playerContainer">
+      <!-- ಫುಲ್‌ಸ್ಕ್ರೀನ್ / ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್‌ನಲ್ಲಿ ಕಾಣುವ ತೇಲುವ ಬಟನ್‌ಗಳು -->
+      <div class="fs-floating-controls">
+        <button class="fs-ctrl-btn" onclick="resetTour()">🔄 ರೀಸೆಟ್</button>
+        <button class="fs-ctrl-btn exit" onclick="exitFullscreen()">✕ ಹೊರಗೆ</button>
+      </div>
       <div class="player-placeholder" id="placeholder">
         <div class="welcome-icon">🛸</div>
         <div class="welcome-title">WELCOME TO 3D VIRTUAL TOUR STUDIO</div>
         <div class="welcome-sub">ಶಿಕ್ಷಕರ ಶೈಕ್ಷಣಿಕ ಸಂಪನ್ಮೂಲಗಳು, ಕಾರವಾರ</div>
         <div class="welcome-hint">▼ ಪ್ರವಾಸ ಆರಂಭಿಸಲು ಕೆಳಗಿನ ಯಾವುದಾದರೂ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ</div>
       </div>
-      <iframe id="tourFrame" src="" allow="accelerometer; autoplay; fullscreen; xr-spatial-tracking" allowfullscreen style="display:none;"></iframe>
+      <iframe id="tourFrame" src="" allow="accelerometer; gyroscope; autoplay; fullscreen; xr-spatial-tracking" allowfullscreen style="display:none;"></iframe>
     </div>
     <div class="now-playing-info">
       <h2 class="now-title" id="currentTitle">ಸ್ಥಳವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ</h2>
-      <button class="fs-btn" onclick="goFullscreen()">⛶ ಫುಲ್ ಸ್ಕ್ರೀನ್</button>
+      <div class="action-btns">
+        <button class="reset-btn" onclick="resetTour()">🔄 ರೀಸೆಟ್</button>
+        <button class="fs-btn" onclick="goFullscreen()">⛶ ಫುಲ್ ಸ್ಕ್ರೀನ್</button>
+      </div>
     </div>
   </div>
 
@@ -397,6 +462,16 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // 🔄 ಟೂರ್ ಅನ್ನು ಮೊದಲಿನ ಸ್ಥಿತಿಗೆ ರೀಸೆಟ್ ಮಾಡಲು
+    function resetTour() {
+      if (!playingUrl) return;
+      const frame = document.getElementById('tourFrame');
+      frame.src = '';
+      setTimeout(() => {
+        frame.src = playingUrl;
+      }, 60);
+    }
+
     function goFullscreen() {
       if (!playingUrl) {
         alert("ಮೊದಲು ಕೆಳಗಿನ ಯಾವುದಾದರೂ ವರ್ಚುವಲ್ ಟೂರ್ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ!");
@@ -407,6 +482,14 @@
       else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
       if (screen.orientation && screen.orientation.lock) {
         screen.orientation.lock('landscape').catch(() => {});
+      }
+    }
+
+    function exitFullscreen() {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      if (screen.orientation && screen.orientation.unlock) {
+        screen.orientation.unlock();
       }
     }
 
