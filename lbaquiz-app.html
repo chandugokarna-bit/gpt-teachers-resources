@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <title>LBA ಇಂಟರಾಕ್ಟಿವ್ ಕ್ವಿಜ್ - GPT Teachers App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#050814">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050814;
+      --surface: #0f172a;
+      --card: #111827;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #00f2fe;
+      --gold: #fbbf24;
+      --pink: #ff007f;
+      --green: #10b981;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0 0 32px 0;
+      background: var(--bg);
+      background-image: radial-gradient(circle at top right, rgba(0, 242, 254, 0.08), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(255, 0, 127, 0.07), transparent 45%);
+      color: var(--text);
+      font-family: 'Noto Sans Kannada', 'Segoe UI', sans-serif;
+    }
+
+    /* ಸ್ಟಿಕ್ಕಿ ಹೆಡರ್ */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.95);
+      backdrop-filter: blur(12px);
+      padding: 12px 14px 10px 14px;
+      border-bottom: 1.5px solid rgba(0, 242, 254, 0.35);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .back-btn {
+      background: #1e293b;
+      color: #fff;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      white-space: nowrap;
+    }
+
+    .header-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .random-btn {
+      background: linear-gradient(135deg, #ff007f, #9d4edd);
+      color: #fff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 0 12px rgba(255, 0, 127, 0.4);
+    }
+
+    .search-box {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    /* ತರಗತಿ ಸ್ವಿಚ್ (Segmented Toggle) */
+    .cls-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cls-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .cls-btn.active {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #020617;
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+    }
+
+    /* ವಿಷಯಗಳ ಚಿಪ್ಸ್ */
+    .chips-wrap {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chips-wrap::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 13px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, #00f2fe, #0284c7);
+      color: #020617;
+      border-color: transparent;
+    }
+
+    /* ಪ್ರೋಗ್ರೆಸ್ ಕಾರ್ಡ್ */
+    .progress-card {
+      margin: 12px 12px 6px 12px;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .prog-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .prog-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .prog-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #00f2fe, #fbbf24);
+      border-radius: 10px;
+      transition: width 0.35s ease;
+    }
+
+    .status-bar {
+      padding: 4px 14px 8px 14px;
+      font-size: 11.5px;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    /* 🎴 ಕ್ವಿಜ್ ಕಾರ್ಡ್ ಲಿಸ್ಟ್ */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 0 12px;
+    }
+
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid rgba(0, 242, 254, 0.2);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.2s;
+    }
+
+    .quiz-card:active {
+      transform: scale(0.97);
+      border-color: var(--pink);
+    }
+
+    .quiz-card.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(145deg, #0b1f1c, #111827);
+    }
+
+    .quiz-ico {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .bg-kan { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .bg-eng { background: linear-gradient(135deg, #a855f7, #6b21a8); }
+    .bg-hin { background: linear-gradient(135deg, #ec4899, #be185d); }
+    .bg-mat { background: linear-gradient(135deg, #10b981, #047857); }
+    .bg-sci { background: linear-gradient(135deg, #06b6d4, #0e7490); }
+    .bg-soc { background: linear-gradient(135deg, #f43f5e, #be123c); }
+
+    .quiz-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .quiz-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+
+    .quiz-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+
+    .badge.done-badge {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+
+    .play-arrow {
+      font-size: 20px;
+      color: var(--cyan);
+      font-weight: 900;
+    }
+
+    /* 🚀 ಪೂರ್ತಿ ಸ್ಕ್ರೀನ್ ಕ್ವಿಜ್ ವೀಕ್ಷಕ (Modal) */
+    .quiz-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #020617;
+      flex-direction: column;
+    }
+
+    .quiz-modal.open { display: flex; }
+
+    .modal-topbar {
+      height: 52px;
+      background: #0f172a;
+      border-bottom: 1.5px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .m-btn {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(0, 242, 254, 0.45);
+      padding: 6px 10px;
+      border-radius: 18px;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .m-btn.reset { color: var(--gold); border-color: rgba(251, 191, 36, 0.5); }
+    .m-btn.direct { background: linear-gradient(135deg, #00f2fe, #0284c7); color: #020617; border: none; }
+
+    .m-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      text-align: center;
+    }
+
+    .modal-frame-wrap {
+      flex: 1;
+      width: 100%;
+      background: #030712;
+    }
+
+    .modal-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <a href="app.html" class="back-btn">← ಹೋಮ್</a>
+      <div class="header-title">🎯 LBA ಕ್ವಿಜ್ ಸ್ಟುಡಿಯೋ</div>
+      <button class="random-btn" onclick="openRandomQuiz()">🎲 ರ್ಯಾಂಡಮ್</button>
+    </div>
+
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 ಪಾಠದ ಕ್ವಿಜ್ ಹುಡುಕಿ..." oninput="renderQuizzes()">
+
+    <div class="cls-toggle">
+      <button class="cls-btn active" id="btn-6th" onclick="setClass('6th', this)">🎒 6ನೇ ತರಗತಿ</button>
+      <button class="cls-btn" id="btn-7th" onclick="setClass('7th', this)">📚 7ನೇ ತರಗತಿ</button>
+    </div>
+
+    <div class="chips-wrap">
+      <button class="chip active" onclick="setSub('all', this)">ಎಲ್ಲಾ</button>
+      <button class="chip" onclick="setSub('kan', this)">🟡 ಕನ್ನಡ</button>
+      <button class="chip" onclick="setSub('eng', this)">🟣 English</button>
+      <button class="chip" onclick="setSub('hin', this)">💗 Hindi</button>
+      <button class="chip" onclick="setSub('mat', this)">🟢 ಗಣಿತ</button>
+      <button class="chip" onclick="setSub('sci', this)">🔵 ವಿಜ್ಞಾನ</button>
+      <button class="chip" onclick="setSub('soc', this)">🔴 ಸಮಾಜ</button>
+    </div>
+  </header>
+
+  <div class="progress-card">
+    <div class="prog-top">
+      <span>⭐ ನಿಮ್ಮ ಕ್ವಿಜ್ ಪ್ರೋಗ್ರೆಸ್</span>
+      <span id="progText">0 / 0</span>
+    </div>
+    <div class="prog-bar-bg">
+      <div class="prog-bar-fill" id="progFill"></div>
+    </div>
+  </div>
+
+  <div class="status-bar" id="statusBar"></div>
+  <div class="quiz-list" id="quizList"></div>
+
+  <!-- 🚀 ಪೂರ್ತಿ ಸ್ಕ್ರೀನ್ ಕ್ವಿಜ್ ವೀಕ್ಷಕ -->
+  <div class="quiz-modal" id="quizModal">
+    <div class="modal-topbar">
+      <button class="m-btn" onclick="closeQuiz()">← ಹಿಂದೆ</button>
+      <div class="m-title" id="modalTitle">LBA Quiz</div>
+      <button class="m-btn reset" onclick="resetQuiz()">🔄</button>
+      <a class="m-btn direct" id="directLink" href="#" target="_self">↗️ ಪೂರ್ತಿ</a>
+    </div>
+    <div class="modal-frame-wrap">
+      <iframe id="quizFrame" src="" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <script>
+    const quizzes = [
+      // ====== 6ನೇ ತರಗತಿ ======
+      // ಕನ್ನಡ
+      { cls: "6th", sub: "kan", title: "ಅಕ್ಷರಗಳ ಬುಟ್ಟಿ ವರ್ಗೀಕರಣ ಕ್ವಿಜ್", url: "resource/digital/6thall/kan/ಅಕ್ಷರಗಳ ಬುಟ್ಟಿ - ವರ್ಗೀಕರಣ ಆಟ.html" },
+      { cls: "6th", sub: "kan", title: "ಅಲ್ಪಪ್ರಾಣ - ಮಹಾಪ್ರಾಣ ಬಲೂನ್ ಕ್ವಿಜ್", url: "resource/digital/6thall/kan/ಅಲ್ಪಪ್ರಾಣ - ಮಹಾಪ್ರಾಣ ಬಲೂನ್ ಪಾಪ್.html" },
+      { cls: "6th", sub: "kan", title: "ಕನ್ನಡ ಕಾಗುಣಿತ ರಸಪ್ರಶ್ನೆ", url: "resource/digital/6thall/kan/ಕನ್ನಡ ಕಾಗುಣಿತ ಕಲಿಯೋಣ.html" },
+      // English
+      { cls: "6th", sub: "eng", title: "Antonyms Match Quiz", url: "resource/digital/6thall/Antonyms Match.html" },
+      { cls: "6th", sub: "eng", title: "Types of Sentences Quiz", url: "resource/digital/6thall/eng/Types of sentences.html" },
+      { cls: "6th", sub: "eng", title: "Grammar Balloon Pop Quiz", url: "resource/digital/6thall/eng/Balloon Pop Grammar Game.html" },
+      // Hindi
+      { cls: "6th", sub: "hin", title: "व्याकरण मास्टर क्विज", url: "resource/digital/6thall/hindi/व्याकरण मास्टर.html" },
+      { cls: "6th", sub: "hin", title: "स्वर और व्यंजन क्विज", url: "resource/digital/6thall/hindi/स्वर और व्यंजन.html" },
+      { cls: "6th", sub: "hin", title: "विलोम शब्द क्विज", url: "resource/digital/6thall/hindi/विलोम शब्द.html" },
+      // ಗಣಿತ
+      { cls: "6th", sub: "mat", title: "ಸಂಖ್ಯಾ ಆಟ", url: "lbaquiz/6th/ಸಂಖ್ಯಾ ಆಟ.html" },
+      { cls: "6th", sub: "mat", title: "ಅವಿಭಾಜ್ಯ ಸಮಯ", url: "lbaquiz/6th/ಅವಿಭಾಜ್ಯ ಸಮಯ.html" },
+      { cls: "6th", sub: "mat", title: "ದತ್ತಾಂಶಗಳ ನಿರ್ವಹಣೆ", url: "lbaquiz/6th/ದತ್ತಾಂಶಗಳ ನಿರ್ವಹಣೆ.html" },
+      { cls: "6th", sub: "mat", title: "ರೇಖೆಗಳು ಮತ್ತು ಕೋನಗಳು Quiz", url: "lbaquiz/6th/ರೇಖೆಗಳು ಮತ್ತು ಕೋನಗಳು Quiz.html" },
+      // ವಿಜ್ಞಾನ
+      { cls: "6th", sub: "sci", title: "ವಿಟಮಿನ್ ಮ್ಯಾಜಿಕ್ ರಸಪ್ರಶ್ನೆ", url: "resource/digital/6thall/vit.html" },
+      { cls: "6th", sub: "sci", title: "ಜೀವ ವೈವಿಧ್ಯ ಬಿಂಗೊ ಕ್ವಿಜ್", url: "resource/digital/6thall/sci/ಜೀವ ವೈವಿಧ್ಯ ಬಿಂಗೊ.html" },
+      { cls: "6th", sub: "sci", title: "ವಿದ್ಯುತ್ ವಾಹಕಗಳು ಮತ್ತು ಅವಾಹಕಗಳು", url: "resource/digital/6thall/sci/ವಿದ್ಯುತ್ ವಾಹಕಗಳು ಮತ್ತು ಅವಾಹಕಗಳು.html" },
+      // ಸಮಾಜ ವಿಜ್ಞಾನ
+      { cls: "6th", sub: "soc", title: "ಅಧ್ಯಾಯ-1: ಇತಿಹಾಸ ಪರಿಚಯ ರಸಪ್ರಶ್ನೆ", url: "lbaquiz/6th/ಇತಿಹಾಸ ಪರಿಚಯ ಮತ್ತು ಆರಂಭಿಕ ಸಮಾಜ.html" },
+      { cls: "6th", sub: "soc", title: "ಭಾರತ ನಮ್ಮ ಹೆಮ್ಮೆ", url: "lbaquiz/6th/ಭಾರತ ನಮ್ಮ ಹೆಮ್ಮೆ.html" },
+      { cls: "6th", sub: "soc", title: "ನಮ್ಮ ಹೆಮ್ಮೆಯ ಕರ್ನಾಟಕ", url: "lbaquiz/6th/ನಮ್ಮ ಹೆಮ್ಮೆಯ ಕರ್ನಾಟಕ.html" },
+      { cls: "6th", sub: "soc", title: "ವೇದಕಾಲದ ಸಂಸ್ಕೃತಿ", url: "lbaquiz/6th/ವೇದಕಾಲದ ಸಂಸ್ಕೃತಿ.html" },
+      { cls: "6th", sub: "soc", title: "ಹೊಸ ಧರ್ಮಗಳ ಉದಯ", url: "lbaquiz/6th/ಹೊಸ ಧರ್ಮಗಳ ಉದಯ.html" },
+      { cls: "6th", sub: "soc", title: "ದಕ್ಷಿಣ ಭಾರತದ ಪ್ರಾಚೀನ ರಾಜವಂಶಗಳು", url: "lbaquiz/6th/ದಕ್ಷಿಣ ಭಾರತದ ಪ್ರಾಚೀನ ರಾಜವಂಶಗಳು.html" },
+      { cls: "6th", sub: "soc", title: "ಪೌರ ಮತ್ತು ಪೌರತ್ವ", url: "lbaquiz/6th/ಪೌರ ಮತ್ತು ಪೌರತ್ವ.html" },
+      { cls: "6th", sub: "soc", title: "ನಮ್ಮ ಸಂವಿಧಾನ", url: "lbaquiz/6th/ನಮ್ಮ ಸಂವಿಧಾನ.html" },
+      { cls: "6th", sub: "soc", title: "ಪ್ರಭುತ್ವದ ಪ್ರಕಾರಗಳು", url: "lbaquiz/6th/ಪ್ರಭುತ್ವದ ಪ್ರಕಾರಗಳು.html" },
+      { cls: "6th", sub: "soc", title: "ಗ್ಲೋಬ್ ಮತ್ತು ನಕಾಶೆಗಳು LBA", url: "lbaquiz/6th/ಗ್ಲೋಬ್ ಮತ್ತು ನಕಾಶೆಗಳು LBA.html" },
+      { cls: "6th", sub: "soc", title: "ಅಧ್ಯಾಯ 11: ಭೂಮಿಯ ಸ್ವರೂಪ", url: "lbaquiz/6th/ಅಧ್ಯಾಯ 11 ಭೂಮಿಯ ಸ್ವರೂಪ.html" },
+
+      // ====== 7ನೇ ತರಗತಿ ======
+      // ಕನ್ನಡ
+      { cls: "7th", sub: "kan", title: "ಪುಟ್ಟಜ್ಜಿ ಕಥಾ ಲೋಕ ಒನ್-ಲೈನ್ ಕ್ವಿಜ್", url: "resource/digital/7th/kan/ಪುಟ್ಟಜ್ಜಿ ಕಥಾ ಲೋಕ ಒನ್-ಲೈನ್ ಕ್ವಿಜ್.html" },
+      { cls: "7th", sub: "kan", title: "ಮೈಲಾರ ಮಹಾದೇವ ಸ್ಮಾರ್ಟ್ ಕ್ವಿಜ್", url: "resource/digital/7th/kan/ಮೈಲಾರ ಮಹಾದೇವ - ಸ್ಮಾರ್ಟ್ ಡಿಜಿಟಲ್ ಅಖಾಡ.html" },
+      // English
+      { cls: "7th", sub: "eng", title: "Identify Parts of Speech Quiz", url: "resource/digital/7th/eng/Identify the Part of Speech.html" },
+      { cls: "7th", sub: "eng", title: "Interrogative Hot Seat Quiz", url: "resource/digital/7th/eng/Interrogative Hot Seat Quiz.html" },
+      // Hindi
+      { cls: "7th", sub: "hin", title: "पढ़ना है जी पढ़ना है क्विज", url: "resource/digital/7th/hindi/पढ़ना है जी पढ़ना है.html" },
+      { cls: "7th", sub: "hin", title: "गिनती (५१ से ७०) क्विज", url: "resource/digital/7th/hindi/गिनती (५१ से ७०).html" },
+      // ಗಣಿತ
+      { cls: "7th", sub: "mat", title: "ದಶಮಾಂಶ ಮ್ಯಾಜಿಕ್ ಕ್ವಿಜ್", url: "resource/digital/7th/maths/ದಶಮಾಂಶ ಮ್ಯಾಜಿಕ್.html" },
+      { cls: "7th", sub: "mat", title: "ಸಮೀಕರಣ ಸರಿದೂಗಿಸುವ ಕ್ವಿಜ್", url: "resource/digital/7th/maths/ಸಮೀಕರಣವನ್ನು ಸರಿದೂಗಿಸಿ.html" },
+      // ವಿಜ್ಞಾನ
+      { cls: "7th", sub: "sci", title: "ಜೀರ್ಣಾಂಗ ವ್ಯೂಹದ ರಸಪ್ರಶ್ನೆ", url: "resource/digital/Digestion in humans.html" },
+      { cls: "7th", sub: "sci", title: "ದ್ವಿತಿಸಂಶ್ಲೇಷಣೆ ರಸಪ್ರಶ್ನೆ", url: "resource/digital/7th/sci/ದ್ವಿತಿಸಂಶ್ಲೇಷಣೆ.html" },
+      // ಸಮಾಜ ವಿಜ್ಞಾನ
+      { cls: "7th", sub: "soc", title: "ಅಧ್ಯಾಯ 1: ಜಗತ್ತಿನ ಪ್ರಮುಖ ಘಟನೆಗಳು", url: "lbaquiz/7th/ಅಧ್ಯಾಯ ೧ ಜಗತ್ತಿನ ಪ್ರಮುಖ ಘಟನೆಗಳು.html" },
+      { cls: "7th", sub: "soc", title: "ಮಧ್ಯಯುಗದ ಯುರೋಪ್", url: "lbaquiz/7th/ಮಧ್ಯಯುಗದ ಯುರೋಪ್.html" },
+      { cls: "7th", sub: "soc", title: "ಭಾರತಕ್ಕೆ ಐರೋಪ್ಯರ ಆಗಮನ", url: "lbaquiz/7th/ಭಾರತಕ್ಕೆ ಐರೋಪ್ಯರ ಆಗಮನ.html" },
+      { cls: "7th", sub: "soc", title: "ಹದಿನೆಂಟನೇ ಶತಮಾನದ ಭಾರತ", url: "lbaquiz/7th/ಹದಿನೆಂಟನೇ ಶತಮಾನದ ಭಾರತ.html" },
+      { cls: "7th", sub: "soc", title: "ಬ್ರಿಟಿಷ್ ಪ್ರಾಬಲ್ಯದ ಬೆಳವಣಿಗೆ (1758-1856)", url: "lbaquiz/7th/ಬ್ರಿಟಿಷ್ ಪ್ರಾಬಲ್ಯದ ಬೆಳವಣಿಗೆ (ಸಾ.ಶ 1758-1856.html" },
+      { cls: "7th", sub: "soc", title: "ಬ್ರಿಟಿಷ್ ಆಳ್ವಿಕೆಯ ಪರಿಣಾಮಗಳು", url: "lbaquiz/7th/ಬ್ರಿಟಿಷ್ ಆಳ್ವಿಕೆಯ ಪರಿಣಾಮಗಳು.html" },
+      { cls: "7th", sub: "soc", title: "ಮೈಸೂರು ಮತ್ತು ಇತರ ಸಂಸ್ಥಾನಗಳು", url: "lbaquiz/7th/ಮೈಸೂರು ಮತ್ತು ಇತರ ಸಂಸ್ಥಾನಗಳು.html" },
+      { cls: "7th", sub: "soc", title: "ಭಕ್ತಿ ಪಂಥ ಹಾಗೂ ಸೂಫಿ ಪರಂಪರೆ", url: "lbaquiz/7th/ಭಕ್ತಿ ಪಂಥ ಹಾಗೂ ಸೂಫಿ ಪರಂಪರೆ.html" },
+      { cls: "7th", sub: "soc", title: "ಶಾಸಕಾಂಗ, ಕಾರ್ಯಾಂಗ ಮತ್ತು ನ್ಯಾಯಾಂಗ", url: "lbaquiz/7th/ಶಾಸಕಾಂಗ, ಕಾರ್ಯಾಂಗ ಮತ್ತು ನ್ಯಾಯಾಂಗ - ಪರಿಭಾಷೆಗಳ ಪರಿಚಯ.html" },
+      { cls: "7th", sub: "soc", title: "10ನೇ ಅಧ್ಯಾಯ: ಕೇಂದ್ರ ಸರ್ಕಾರ", url: "lbaquiz/7th/೧೦ನೇ ಅಧ್ಯಾಯದ (ಕೇಂದ್ರ ಸರ್ಕಾರ).html" },
+      { cls: "7th", sub: "soc", title: "11ನೇ ಅಧ್ಯಾಯ: ರಾಜ್ಯ ಸರ್ಕಾರ", url: "lbaquiz/7th/೧೧ನೇ ಅಧ್ಯಾಯದ (ರಾಜ್ಯ ಸರ್ಕಾರ).html" },
+      { cls: "7th", sub: "soc", title: "ಭಾರತದ ಪ್ರಾಕೃತಿಕ ವಿಭಾಗಗಳು Quiz", url: "lbaquiz/7th/ಭಾರತದ ಪ್ರಾಕೃತಿಕ ವಿಭಾಗಗಳು quiz.html" },
+      { cls: "7th", sub: "soc", title: "ಉತ್ತರ ಅಮೇರಿಕಾ ಖಂಡ", url: "lbaquiz/7th/ಉತ್ತರ ಅಮೇರಿಕಾ ಖಂಡ.html" },
+      { cls: "7th", sub: "soc", title: "ದಕ್ಷಿಣ ಅಮೇರಿಕಾ ಖಂಡ", url: "lbaquiz/7th/ದಕ್ಷಿಣ ಅಮೇರಿಕಾ ಖಂಡ.html" },
+      { cls: "7th", sub: "soc", title: "ಅಧ್ಯಾಯ 15: ಸಾಮಾಜಿಕ ಧಾರ್ಮಿಕ ಸುಧಾರಣೆ", url: "lbaquiz/7th/ಅಧ್ಯಾಯ ೧೫ ಸಾಮಾಜಿಕ ಧಾರ್ಮಿಕ ಸುಧಾರಣೆ.html" },
+      { cls: "7th", sub: "soc", title: "ಅಧ್ಯಾಯ 16: ಪ್ರಥಮ ಸ್ವಾತಂತ್ರ್ಯ ಸಂಗ್ರಾಮ (1857-58)", url: "lbaquiz/7th/ಅಧ್ಯಾಯ ೧೬ ಭಾರತದ ಪ್ರಥಮ ಸ್ವಾತಂತ್ರ್ಯ ಸಂಗ್ರಾಮ (1857-1858).html" },
+      { cls: "7th", sub: "soc", title: "ಅಧ್ಯಾಯ 17: ಸ್ವಾತಂತ್ರ್ಯ ಚಳುವಳಿ", url: "lbaquiz/7th/ಅಧ್ಯಾಯ ೧೭ ಸ್ವಾತಂತ್ರ್ಯ ಚಳುವಳಿ.html" },
+      { cls: "7th", sub: "soc", title: "ಅಧ್ಯಾಯ 18: ಕರ್ನಾಟಕದ ಏಕೀಕರಣ & ಗಡಿ ವಿವಾದಗಳು", url: "lbaquiz/7th/ಅಧ್ಯಾಯ ೧೮ ಕರ್ನಾಟಕದ ಏಕೀಕರಣ ಮತ್ತು ಗಡಿ ವಿವಾದಗಳು.html" },
+      { cls: "7th", sub: "soc", title: "ಅಧ್ಯಾಯ 19: ಕರ್ನಾಟಕದ ಸಮಾಜಮುಖಿ ಚಳುವಳಿಗಳು", url: "lbaquiz/7th/ಅಧ್ಯಾಯ ೧೯ ಕರ್ನಾಟಕದ ಸಮಾಜಮುಖಿ ಚಳುವಳಿಗಳು.html" },
+      { cls: "7th", sub: "soc", title: "ಅಧ್ಯಾಯ 21: ವಿವಿಧ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ಮುನ್ನಡೆ", url: "lbaquiz/7th/ಅಧ್ಯಾಯ ೨೧ ವಿವಿಧ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ಮುನ್ನಡೆ.html" },
+      { cls: "7th", sub: "soc", title: "ಅಧ್ಯಾಯ 22: ನ್ಯಾಯಾಂಗ", url: "lbaquiz/7th/ಅಧ್ಯಾಯ ೨೨ ನ್ಯಾಯಾಂಗ.html" },
+      { cls: "7th", sub: "soc", title: "ರಕ್ಷಣಾ ಪಡೆಗಳು", url: "lbaquiz/7th/ರಕ್ಷಣಾ ಪಡೆಗಳು.html" }
+    ];
+
+    const subMeta = {
+      kan: { label: "ಕನ್ನಡ", ico: "🟡", cls: "bg-kan" },
+      eng: { label: "English", ico: "🟣", cls: "bg-eng" },
+      hin: { label: "Hindi", ico: "💗", cls: "bg-hin" },
+      mat: { label: "ಗಣಿತ", ico: "🟢", cls: "bg-mat" },
+      sci: { label: "ವಿಜ್ಞಾನ", ico: "🔬", cls: "bg-sci" },
+      soc: { label: "ಸಮಾಜ", ico: "🏛️", cls: "bg-soc" }
+    };
+
+    let activeCls = '6th';
+    let activeSub = 'all';
+    let currentUrl = '';
+
+    function getDoneList() {
+      try { return JSON.parse(localStorage.getItem('gpt_lba_done') || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function markDone(url) {
+      const done = getDoneList();
+      if (!done.includes(url)) {
+        done.push(url);
+        localStorage.setItem('gpt_lba_done', JSON.stringify(done));
+      }
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const doneCount = getDoneList().length;
+      const total = quizzes.length;
+      document.getElementById('progText').innerText = `${doneCount} / ${total} ಆಡಲಾಗಿದೆ`;
+      document.getElementById('progFill').style.width = `${Math.round((doneCount / total) * 100)}%`;
+    }
+
+    function setClass(cls, btn) {
+      activeCls = cls;
+      document.querySelectorAll('.cls-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderQuizzes();
+    }
+
+    function setSub(sub, btn) {
+      activeSub = sub;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderQuizzes();
+    }
+
+    function openQuiz(url, title) {
+      currentUrl = url;
+      markDone(url);
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('directLink').href = url;
+      document.getElementById('quizFrame').src = url;
+      document.getElementById('quizModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      renderQuizzes();
+    }
+
+    function closeQuiz() {
+      document.getElementById('quizModal').classList.remove('open');
+      document.getElementById('quizFrame').src = '';
+      document.body.style.overflow = '';
+    }
+
+    function resetQuiz() {
+      if (!currentUrl) return;
+      const f = document.getElementById('quizFrame');
+      f.src = '';
+      setTimeout(() => f.src = currentUrl, 60);
+    }
+
+    function openRandomQuiz() {
+      const pool = quizzes.filter(q => q.cls === activeCls && (activeSub === 'all' || q.sub === activeSub));
+      if (!pool.length) return;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      openQuiz(pick.url, pick.title);
+    }
+
+    function renderQuizzes() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const wrap = document.getElementById('quizList');
+      const doneList = getDoneList();
+      wrap.innerHTML = '';
+
+      const filtered = quizzes.filter(item =>
+        item.cls === activeCls &&
+        (activeSub === 'all' || item.sub === activeSub) &&
+        item.title.toLowerCase().includes(q)
+      );
+
+      document.getElementById('statusBar').innerText = `ಲಭ್ಯವಿರುವ ಕ್ವಿಜ್‌ಗಳು: ${filtered.length}`;
+
+      filtered.forEach(item => {
+        const m = subMeta[item.sub];
+        const isDone = doneList.includes(item.url);
+        const card = document.createElement('div');
+        card.className = 'quiz-card' + (isDone ? ' done' : '');
+        card.onclick = () => openQuiz(item.url, item.title);
+        card.innerHTML = `
+          <div class="quiz-ico ${m.cls}">${m.ico}</div>
+          <div class="quiz-info">
+            <div class="quiz-title">${item.title}</div>
+            <div class="quiz-meta">
+              <span class="badge">${item.cls} • ${m.label}</span>
+              ${isDone ? '<span class="badge done-badge">✅ ಆಡಲಾಗಿದೆ</span>' : ''}
+            </div>
+          </div>
+          <div class="play-arrow">▶</div>
+        `;
+        wrap.appendChild(card);
+      });
+    }
+
+    updateProgress();
+    renderQuizzes();
+  </script>
+</body>
+</html>
