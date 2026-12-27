@@ -201,7 +201,7 @@
       font-weight: 900;
     }
 
-    /* 🚀 ಪೂರ್ತಿ ಸ್ಕ್ರೀನ್ 360° ವೀಕ್ಷಕ (Full-Viewport Modal) */
+    /* 🚀 ಡೈರೆಕ್ಟ್ ಫುಲ್‌ಸ್ಕ್ರೀನ್ + ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್ 360° ವೀಕ್ಷಕ */
     .tour-modal {
       display: none;
       position: fixed;
@@ -209,6 +209,8 @@
       z-index: 9999;
       background: #000;
       flex-direction: column;
+      width: 100vw;
+      height: 100vh;
     }
 
     .tour-modal.open {
@@ -216,8 +218,8 @@
     }
 
     .modal-topbar {
-      height: 50px;
-      background: #020617;
+      height: 44px;
+      background: rgba(2, 6, 23, 0.92);
       border-bottom: 1.5px solid var(--cyan);
       display: flex;
       align-items: center;
@@ -231,9 +233,9 @@
       background: #1e293b;
       color: #fff;
       border: 1px solid rgba(0, 242, 254, 0.45);
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 18px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       font-family: inherit;
       text-decoration: none;
@@ -258,9 +260,10 @@
     .modal-frame-area {
       flex: 1;
       width: 100%;
-      height: 100%;
+      height: calc(100vh - 44px);
       background: #000;
       touch-action: none;
+      overflow: hidden;
     }
 
     .modal-frame-area iframe {
@@ -291,12 +294,12 @@
   <div class="count-bar" id="tourCount"></div>
   <div class="tour-list" id="tourList"></div>
 
-  <!-- 🚀 ಪೂರ್ತಿ ಸ್ಕ್ರೀನ್ 360° ಟೂರ್ ವೀಕ್ಷಕ -->
+  <!-- 🚀 ಡೈರೆಕ್ಟ್ ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್ & ಫುಲ್‌ಸ್ಕ್ರೀನ್ 360° ಟೂರ್ ವೀಕ್ಷಕ -->
   <div class="tour-modal" id="tourModal">
     <div class="modal-topbar">
       <button class="m-btn" onclick="closeTour()">← ಹಿಂದೆ</button>
       <div class="m-title" id="modalTitle">Virtual Tour</div>
-      <button class="m-btn reset" onclick="resetTour()">🔄</button>
+      <button class="m-btn reset" onclick="resetTour()">🔄 ರೀಸೆಟ್</button>
       <a class="m-btn direct" id="directLink" href="#" target="_self">↗️ ಪೂರ್ತಿ</a>
     </div>
     <div class="modal-frame-area">
@@ -341,16 +344,35 @@
       renderTours();
     }
 
+    // 🚀 ಡೈರೆಕ್ಟ್ ಫುಲ್‌ಸ್ಕ್ರೀನ್ + ಆಟೋ ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್
     function openTour(url, title) {
       currentUrl = url;
       document.getElementById('modalTitle').innerText = title;
       document.getElementById('directLink').href = url;
       document.getElementById('tourFrame').src = url;
-      document.getElementById('tourModal').classList.add('open');
+      const modal = document.getElementById('tourModal');
+      modal.classList.add('open');
       document.body.style.overflow = 'hidden';
+
+      if (modal.requestFullscreen) {
+        modal.requestFullscreen().then(() => {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        }).catch(() => {});
+      } else if (modal.webkitRequestFullscreen) {
+        modal.webkitRequestFullscreen();
+      }
     }
 
     function closeTour() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+      }
       document.getElementById('tourModal').classList.remove('open');
       document.getElementById('tourFrame').src = '';
       document.body.style.overflow = '';
